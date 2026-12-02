@@ -1,0 +1,217 @@
+{
+  "product": "MarelliCal Classic",
+  "version": "1.8.2",
+  "file_count_excluding_manifest": 42,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4802,
+      "sha256": "34d2d35a882fd40bd55108216ecdc061581b7b28f12dda94a01e839feda48cc5"
+    },
+    {
+      "path": "classic/README.md",
+      "bytes": 3147,
+      "sha256": "a3b8c62e4126f7b25b5ce96c0e7f2e37d475102d29c09235cd62c829ab3a6473"
+    },
+    {
+      "path": "classic/RUN_CLASSIC_WINDOWS.bat",
+      "bytes": 243,
+      "sha256": "1b907c7db16d0ffd619308b8751e3dfebf2db07ec3f2947c844c7782d05076ea"
+    },
+    {
+      "path": "classic/classic_app.py",
+      "bytes": 75278,
+      "sha256": "7a3fdbb08cb0d28bee3c68b739c3dc60b9aa0827fb2e4c3aaf7e56c21adfe160"
+    },
+    {
+      "path": "classic/definition_importer.py",
+      "bytes": 7639,
+      "sha256": "47a97f2ad2f778ca91f22ae67df05e10d20a8f2c7878c536b4f612c16086bb4c"
+    },
+    {
+      "path": "classic/map_scanner.py",
+      "bytes": 11227,
+      "sha256": "f340b26b883568c4c61e15bc3922cbe1602d223399de3ef076f2d3c7f842cf7c"
+    },
+    {
+      "path": "classic/mm8gmc_core.py",
+      "bytes": 10102,
+      "sha256": "4b4c95a5f6a343bfd261355f69282a3019debd196d2a99494b65f9533d11947b"
+    },
+    {
+      "path": "classic/mm8gmc_generated.py",
+      "bytes": 38496,
+      "sha256": "13554d8b8dd6f8172d805d5329e17b455076a9655537b9a591e9ecee67251e4d"
+    },
+    {
+      "path": "classic/project_model.py",
+      "bytes": 7693,
+      "sha256": "a3dbebd9a11b6e55cb1fd83588a07f37edfc2764a2f6fca7b637f07f228793d2"
+    },
+    {
+      "path": "classic/tests/test_core.py",
+      "bytes": 3831,
+      "sha256": "9da223bbc27eea4551963b89c948ded082d7a82afba60dbb9d937b163879b69f"
+    },
+    {
+      "path": "classic/tests/test_definition_importer.py",
+      "bytes": 2309,
+      "sha256": "ee6150aadb879cb26c794726980e4e2d628a2e10d78d55f0f586662e8955449d"
+    },
+    {
+      "path": "classic/tests/test_project_model.py",
+      "bytes": 3884,
+      "sha256": "8b3fd1c06dbd17ef17814a6c194e802518867e04c3e360f99b98ddada3b3ed0b"
+    },
+    {
+      "path": "docs/A2L_IMPORT_GUIDE.md",
+      "bytes": 1417,
+      "sha256": "104d5efc4a8cb6461304569be6289fc00730fd0749fe88027b0d5db3512119bc"
+    },
+    {
+      "path": "docs/MARELLICAL_CLASSIC_PROJECT_TEXTBOOK.md",
+      "bytes": 5854,
+      "sha256": "7d00c180bf2d77bc96da0a4b9d0b0068ce76c3eda90f7a02644bfcec83b289c5"
+    },
+    {
+      "path": "docs/PARALLEL_UPDATE_STATUS.md",
+      "bytes": 1704,
+      "sha256": "08d5563e40e972bd77e742a6191438d67fabe769f8e815a1498611c19c81ec9c"
+    },
+    {
+      "path": "docs/REV15_NATIVE_54_CATALOG.md",
+      "bytes": 6510,
+      "sha256": "39465086f98b846ae0b3e9156f91bd312d9205095659435b6e27624e298caae3"
+    },
+    {
+      "path": "docs/TEXTBOOK_CHAPTER_6_5_SHARED_CORE.md",
+      "bytes": 1561,
+      "sha256": "9c6f7515ad52172d2ec2e0e1af20ff54e3be37647c8068804133f7cce6dad936"
+    },
+    {
+      "path": "docs/TEXTBOOK_CHAPTER_6_6_NATIVE54.md",
+      "bytes": 1272,
+      "sha256": "8a54893380b29f8e6742998904b0e7944e8e3f684c2f3f639a7ff678c8168871"
+    },
+    {
+      "path": "docs/TEXTBOOK_CHAPTER_6_7_WORKFLOW_DISCOVERY_COMPARE.md",
+      "bytes": 2735,
+      "sha256": "4c4aa6e712ca8451c71100c57a8e835d9853798c968e061996e890b18abe068a"
+    },
+    {
+      "path": "docs/WINOLS_FEATURE_PARITY.md",
+      "bytes": 3566,
+      "sha256": "958ce3c2924a9d6844489a5c134f8580c4a68f2e5d52108e5ec6f0552235d5ad"
+    },
+    {
+      "path": "docs/WINOLS_PLAYLIST_REVIEW.md",
+      "bytes": 5855,
+      "sha256": "702065ae4837688a41e7a6ecb4ac2b1c0b8a6832796af4fcbb04cd5326c98f45"
+    },
+    {
+      "path": "docs/screenshots/GUI_PREVIEW.png",
+      "bytes": 157320,
+      "sha256": "9dc54e7b6e5e34785843f28c3ebb6fbb94a15a6b5b5b3ac95a69ac52980a7cda"
+    },
+    {
+      "path": "docs/screenshots/GUI_PREVIEW_v1_8_1.png",
+      "bytes": 150968,
+      "sha256": "805f45ec45f562a19717caa587ad8dd304407243982807716725d3a13d5d4215"
+    },
+    {
+      "path": "releases/V1_8_0_RELEASE_NOTES.md",
+      "bytes": 2310,
+      "sha256": "5b5c5f824e5995941bae3fc80cb2222ff9e47f18887dca0c34354734a9b7dfc9"
+    },
+    {
+      "path": "releases/V1_8_1_RELEASE_NOTES.md",
+      "bytes": 2302,
+      "sha256": "514e3fc097d993d55c139c8486d7e1317ba92870360d95e0f062cb3ced53b572"
+    },
+    {
+      "path": "releases/V1_8_2_RELEASE_NOTES.md",
+      "bytes": 2298,
+      "sha256": "81b85a15c8a2eff56a3c1feed79031de4f59049c34fbc5586bbf767a0d745f16"
+    },
+    {
+      "path": "releases/V1_8_2_SELF_TEST_REPORT.json",
+      "bytes": 1133,
+      "sha256": "0d99ebf2dd353c92038e4633b77595a69c13fca1facf553fcbb086a6b85663d2"
+    },
+    {
+      "path": "releases/patches/PATCH_FROM_v1_7_2.patch",
+      "bytes": 99135,
+      "sha256": "fd3b778648ce9768186d911958b8d3d2b587bab4dbf98ff112dc295338e501bb"
+    },
+    {
+      "path": "releases/patches/PATCH_FROM_v1_8_0.patch",
+      "bytes": 76593,
+      "sha256": "b71b25ce5a75f3b836573934764c4b3c6bad93b55a4a1434878b32ef37c4585b"
+    },
+    {
+      "path": "releases/patches/PATCH_FROM_v1_8_1.patch",
+      "bytes": 80136,
+      "sha256": "2fbb69d47941f82f016d0b5da5564f329a3de30043eb5b10f89f982349dbd0a0"
+    },
+    {
+      "path": "shared/audit_bin.py",
+      "bytes": 943,
+      "sha256": "251889fe385de90ef64bb448ac1f2fe75cab38176e2feef58679ae032c4414f0"
+    },
+    {
+      "path": "shared/mm8gmc_core_v3.json",
+      "bytes": 55548,
+      "sha256": "148f245a52e015c437694010192f19e5ceb1cf37e6463d6fef7b23791771bc6b"
+    },
+    {
+      "path": "shared/mm8gmc_rev15_delta_legacy.json",
+      "bytes": 4312,
+      "sha256": "e9a5bb2b3f07de3c02e91ff4c4e55acc6af129d5b75a8c4825578b6363cc198a"
+    },
+    {
+      "path": "shared/modified_native54_audit.json",
+      "bytes": 101810,
+      "sha256": "2645dde8bba8165503f4533e491b3157055948705b5a51cfb4f162fc49ae5597"
+    },
+    {
+      "path": "shared/rev15_native_catalog.tsv",
+      "bytes": 9134,
+      "sha256": "8edba1d4f1b3637a7841a56016b84014f7a5b56a22c1e55d615fa0a114a06f94"
+    },
+    {
+      "path": "shared/stock_audit.json",
+      "bytes": 2185,
+      "sha256": "4bd69895d128d445226c07279546515d41a22c494635d1c7a83fa2b7c5ecaf04"
+    },
+    {
+      "path": "shared/stock_native54_audit.json",
+      "bytes": 101787,
+      "sha256": "a4d02996c9445aae9055284e48a50526d0f94a8a2c81b4b3e90705e8c744fd4f"
+    },
+    {
+      "path": "shared/tuned_audit.json",
+      "bytes": 2176,
+      "sha256": "a772c9de9901124608563f24fd8e86b9b75214d6a9c87bdfbce90cb614d47331"
+    },
+    {
+      "path": "tools/generate_core.py",
+      "bytes": 3997,
+      "sha256": "b104e0e96a311c046c78f39a285796d2d5b57536777ca38a8d44afc835de68fb"
+    },
+    {
+      "path": "tools/import_rev15_tsv.py",
+      "bytes": 3187,
+      "sha256": "121c451bcefdbea6f7caefd00d91ae8e6059688d7adac0ab3510bd947cdd4335"
+    },
+    {
+      "path": "tools/verify_generated_sync.py",
+      "bytes": 555,
+      "sha256": "ef704ae310fde85583a6adc8059987385a6f71067457409e0b416f4ce8dac84c"
+    },
+    {
+      "path": "tools/verify_rust_static.py",
+      "bytes": 1163,
+      "sha256": "fc5e2a102bb95a15c6b06f4282f6030f36840b993196a5a9276d2bf924205f02"
+    }
+  ]
+}

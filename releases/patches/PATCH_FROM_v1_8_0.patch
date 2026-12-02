@@ -1,0 +1,860 @@
+--- /dev/null
++++ b/A2L_IMPORT_GUIDE.md
+@@ -0,0 +1,25 @@
++# MarelliCal Classic v1.8.1 — ASAP2/A2L Import Guide
++
++Use **File -> Import ASAP2/A2L definitions...** after opening the target BIN/project. MarelliCal range-checks imported addresses against the open image and saves accepted definitions into the `.mcalproj` as custom maps.
++
++## Resolved automatically when present
++
++- CHARACTERISTIC name, description, type and address;
++- VALUE / CURVE / MAP geometry plus MATRIX_DIM;
++- RECORD_LAYOUT FNC_VALUES integer type;
++- signed/unsigned 8/16/32-bit integer data;
++- module/object BYTE_ORDER;
++- COMPU_METHOD identity or COEFFS_LINEAR conversion;
++- unit string;
++- AXIS_PTS address/count;
++- AXIS_DESCR count plus AXIS_PTS_REF linkage.
++
++## Review-required cases
++
++MarelliCal marks the object `import_review` when a record layout cannot establish the function-value datatype, when geometry is missing, or when a floating-point datatype is encountered. `import_review` objects can be inspected but not edited.
++
++After validating address, geometry, data width, signedness, byte order, axes and scaling, open **Map Properties** and explicitly change **Edit policy** to `expert_raw` if you want to enable writes.
++
++## Deliberately not inferred
++
++The importer does not guess OEM function semantics, missing axes, memory relocation, complex RAT_FUNC formulas, bit masks, vendor-specific DAMOS extensions or hidden row strides. A definition file can be wrong even when it parses successfully.
+--- a/README.md
++++ b/README.md
+@@ -1,8 +1,8 @@
+-# MarelliCal Classic v1.8.0 — Expert Desktop
++# MarelliCal Classic v1.8.1 — Expert Desktop
+ 
+ MarelliCal Classic is the dense, WinOLS-style interface for the Fiat/Marelli MM8GMC HW550 / SW 55236518 reverse-engineering project.
+ 
+-v1.8.0 is the first GUI pass explicitly informed by the linked **“101: WinOLS Guide - EDC15 Basic Map Finding”** playlist. The goal is functional familiarity — project tree, raw map discovery, representation changes, map properties, axes, parallel maps, versions, compare and multiple visualization modes — while retaining MarelliCal branding and MM8GMC-specific evidence/safety rules.
++v1.8.0 established the playlist-informed workflow. v1.8.1 completes the next discovery loop: raw 2D drag-selection can become a map directly, maps can be detached into independent live table/2D/3D windows, and a conservative ASAP2/A2L importer can bring external CHARACTERISTIC definitions into the project. The original reference remains the linked **“101: WinOLS Guide - EDC15 Basic Map Finding”** playlist. The goal is functional familiarity — project tree, raw map discovery, representation changes, map properties, axes, parallel maps, versions, compare and multiple visualization modes — while retaining MarelliCal branding and MM8GMC-specific evidence/safety rules.
+ 
+ Run on Windows:
+ 
+@@ -12,10 +12,10 @@
+ 
+ 1. Open a BIN; MarelliCal creates a project with immutable `Ori` and editable `Working`.
+ 2. Use the Data view to switch 8/16/32-bit, signed/unsigned, decimal/hex and BE/LE interpretation.
+-3. Use **2D Finder** and change row width to visually align raw data structures.
+-4. Open one of the 54 native REV15 maps, scan for monotonic axis candidates, or create a manual map from an address.
++3. Use **2D Finder** and change row width to visually align raw data structures. Drag across a contiguous region and choose **Create map from selection** to carry its address/type/geometry into the map-definition dialog.
++4. Open one of the 54 native REV15 maps, scan for monotonic axis candidates, import reviewed ASAP2/A2L definitions, or create a manual map from an address.
+ 5. Define/adjust map title, category, address, geometry, signedness, units and conversion equation in Properties.
+-6. Use exact **Parallel** search to find identical copies of the selected raw block.
++6. Use exact **Parallel** search to find identical copies of the selected raw block. Detach maps into separate table/2D/3D windows when comparing several calibrations at once.
+ 7. Select map cells and apply Set, Add Raw, Percent or Multiply edits. Undo/redo is patch-based.
+ 8. Save named tune versions and compare against Ori or an external BIN.
+ 9. Verify/correct the validated MM8GMC checksum before export.
+@@ -24,10 +24,13 @@
+ 
+ - `classic/classic_app.py` — Expert Desktop GUI.
+ - `classic/project_model.py` — version/project/undo model.
+-- `classic/map_scanner.py` — structural axis and parallel-block finder.
++- `classic/map_scanner.py` — structural axis, parallel-block finder and raw-selection geometry.
++- `classic/definition_importer.py` — conservative ASAP2/A2L CHARACTERISTIC importer.
+ - `classic/mm8gmc_core.py` — MM8GMC decoding/checksum/DTC/native-map logic.
+ - `shared/mm8gmc_core_v3.json` — shared calibration source of truth.
+ - `WINOLS_PLAYLIST_REVIEW.md` — playlist workflow review and implementation mapping.
+-- `V1_8_0_RELEASE_NOTES.md` — detailed release notes.
++- `V1_8_0_RELEASE_NOTES.md` — previous workflow release.
++- `V1_8_1_RELEASE_NOTES.md` — raw-selection, detached-window and A2L update.
++- `A2L_IMPORT_GUIDE.md` — supported ASAP2/A2L subset and review rules.
+ 
+ Structural map/axis candidates are never automatically assigned ECU semantics. Research/protected REV15 maps remain visibly marked and require an expert warning before raw writes.
+--- /dev/null
++++ b/V1_8_1_RELEASE_NOTES.md
+@@ -0,0 +1,51 @@
++# MarelliCal Classic v1.8.1 Release Notes
++
++## Raw discovery -> defined map
++
++The 2D Finder is now interactive rather than view-only. Click-drag selects an exact continuous value range in the displayed raw page. **Create map from selection** carries the selection address, 8/16/32-bit width, signedness and endian into the map-definition dialog.
++
++Geometry is deliberately conservative:
++
++- one-row selection -> `1 x N`;
++- complete Finder rows -> `R x FinderWidth`;
++- any irregular multi-row span -> `1 x N` contiguous fallback.
++
++MarelliCal does not invent an implicit row stride.
++
++## Detached map windows
++
++The selected map can be opened in a separate live window with independent Table, 2D and 3D tabs. Multiple windows can remain open for side-by-side calibration work. Edits/version changes refresh detached views from the same project working image.
++
++## ASAP2/A2L definition import
++
++`File -> Import ASAP2/A2L definitions` implements a conservative dependency-free subset of the standard text format:
++
++- `CHARACTERISTIC`;
++- `RECORD_LAYOUT` / `FNC_VALUES`;
++- `MATRIX_DIM`;
++- `COMPU_METHOD` with `COEFFS_LINEAR`;
++- `AXIS_PTS` and `AXIS_PTS_REF`;
++- `AXIS_DESCR`;
++- `BYTE_ORDER`;
++- UBYTE/SBYTE/UWORD/SWORD/ULONG/SLONG data types.
++
++Unresolved layouts default to a review-only UWORD presentation and generate an import warning. Floating-point record types are also review-only because raw floating-point editing is not implemented. Imported definitions are persisted as project custom maps.
++
++The importer is not a claim of complete A2L/DAMOS compatibility. Complex record layouts, lookup tables, RAT_FUNC conversion algebra, memory-segment relocation, bit operations and vendor extensions still require manual review.
++
++## Endian support
++
++`MapDef` and `AxisDef` now carry explicit byte order. Native MM8GMC maps remain big-endian; imported/user-defined maps can be little-endian where required.
++
++## Validation
++
++- unit tests: **18/18 PASS**;
++- Python compileall: PASS;
++- generated shared-core sync: PASS in Classic-only package;
++- virtual GUI smoke: PASS;
++- raw Finder selection smoke: exact `2 x 16` geometry PASS;
++- detached map window smoke: PASS;
++- native REV15 catalog remains 54 maps;
++- stock/modified MM8GMC target/checksum regression unchanged.
++
++No ECU programming behavior was changed in this release.
+--- a/WINOLS_FEATURE_PARITY.md
++++ b/WINOLS_FEATURE_PARITY.md
+@@ -32,3 +32,15 @@
+ | DAMOS/A2L import | Not yet | Candidate for later Classic release |
+ | Script/plugin ecosystem | Not yet | No attempt to reproduce proprietary EVC infrastructure |
+ | Pixel-identical WinOLS skin | No | Deliberately independent branding/icons |
++
++## v1.8.1 workflow parity additions
++
++| Workflow behavior | v1.8.1 status |
++| --- | --- |
++| Select raw structure directly in 2D finder | Implemented: click-drag exact contiguous value span |
++| Create map from raw selection | Implemented: address/type/endian/geometry prefilled; no invented stride |
++| Multiple independent map windows | Implemented: detachable live Table / 2D / 3D windows |
++| External ASAP2/A2L definitions | First-pass conservative importer with review lock |
++| Little-endian imported/custom maps | Implemented at map and axis level |
++| DAMOS/vendor extensions | Not claimed; requires later format-specific work |
++| Full dock/re-dock window manager | Not yet; windows detach but do not re-dock |
+--- a/WINOLS_PLAYLIST_REVIEW.md
++++ b/WINOLS_PLAYLIST_REVIEW.md
+@@ -68,3 +68,9 @@
+ ## Deliberately not cloned
+ 
+ MarelliCal does **not** copy WinOLS branding, logos, proprietary icons, source code or proprietary database formats. The interface is an independent implementation of common calibration-editor workflows. EVC-specific licensing, plugin infrastructure and proprietary DAMOS/A2L services are outside this release.
++
++## Follow-up implementation — v1.8.1
++
++The next pass closes the manual-discovery loop observed throughout the tutorial workflow. The raw 2D Finder is no longer only a visualization: a user can drag a contiguous raw region and create a new map definition directly from that selection. Finder row width is preserved only when the selected span forms complete rows; otherwise the definition deliberately falls back to one contiguous row instead of inventing a stride.
++
++Maps can now remain open in separate live Table/2D/3D windows for side-by-side work. A conservative ASAP2/A2L CHARACTERISTIC importer was also added so external definitions can enter the same project tree. Any unresolved datatype or geometry is write-locked behind an explicit review step.
+--- a/classic/README.md
++++ b/classic/README.md
+@@ -1,8 +1,18 @@
+-# MarelliCal Classic v1.8.0 — Expert Desktop
++# MarelliCal Classic v1.8.1 — Expert Desktop
+ 
+ This release intentionally moves the Classic track toward the **workflow density** of WinOLS while retaining MarelliCal branding and MM8GMC safeguards.
+ 
+-## New in v1.8.0
++## v1.8.1 workflow additions
++
++- Drag-select a continuous region directly in **2D Finder**.
++- Create a manual map from that selection with address, value count, data width, signedness and endian prefilled.
++- Whole-row selections preserve Finder geometry; irregular spans intentionally fall back to 1×N so MarelliCal never invents a hidden stride.
++- Detach the current map into an independent live Table / 2D / 3D window; multiple detached maps can stay open together.
++- Import a conservative subset of **ASAP2/A2L** CHARACTERISTIC definitions, including RECORD_LAYOUT data types, MATRIX_DIM, COMPU_METHOD linear scaling, AXIS_PTS references and BYTE_ORDER.
++- Unresolved A2L datatype/geometry imports are marked `import_review` and are write-locked until the user validates them in Map Properties.
++- Custom/imported maps now persist byte order in `.mcalproj`.
++
++## Retained from v1.8.0
+ 
+ - WinOLS-style project/object tree: Versions, Maps, Potential/axis candidates, Bookmarks.
+ - `.mcalproj` project files with SHA-256 bound original BIN and compact delta versions.
+--- a/classic/classic_app.py
++++ b/classic/classic_app.py
+@@ -7,9 +7,10 @@
+ sys.path.insert(0,str(Path(__file__).resolve().parent))
+ from mm8gmc_core import *
+ from project_model import ProjectModel
+-from map_scanner import find_parallel_blocks, find_axis_candidates
++from definition_importer import load_a2l
++from map_scanner import find_parallel_blocks, find_axis_candidates, linear_selection_geometry
+ 
+-APP_TITLE='MarelliCal Classic v1.8.0 — Expert Desktop'
++APP_TITLE='MarelliCal Classic v1.8.1 — Expert Desktop'
+ 
+ 
+ def clamp_raw(v:int,bits:int,signed:bool)->int:
+@@ -19,14 +20,14 @@
+ 
+ 
+ def map_to_dict(m:MapDef)->dict:
+-    return {'uid':m.uid,'name':m.name,'description':m.description,'category':m.category,'address':m.address,'rows':m.rows,'cols':m.cols,'bits':m.bits,'signed':m.signed,'units':m.units,'equation':m.equation,
++    return {'uid':m.uid,'name':m.name,'description':m.description,'category':m.category,'address':m.address,'rows':m.rows,'cols':m.cols,'bits':m.bits,'signed':m.signed,'byte_order':m.byte_order,'editable_policy':m.editable_policy,'units':m.units,'equation':m.equation,'byte_order':m.byte_order,
+             'x':asdict(m.x),'y':asdict(m.y),'editable_policy':m.editable_policy,'confidence':m.confidence,'source':m.source}
+ 
+ def axis_from_dict(d:dict)->AxisDef:
+     return AxisDef(**{k:d.get(k,v) for k,v in asdict(AxisDef()).items()})
+ 
+ def map_from_dict(d:dict)->MapDef:
+-    kw={k:d[k] for k in ('uid','name','description','category','address','rows','cols','bits','signed','units','equation','editable_policy','confidence','source') if k in d}
++    kw={k:d[k] for k in ('uid','name','description','category','address','rows','cols','bits','signed','units','equation','byte_order','editable_policy','confidence','source') if k in d}
+     kw['x']=axis_from_dict(d.get('x',{})); kw['y']=axis_from_dict(d.get('y',{})); return MapDef(**kw)
+ 
+ class MapMatrix(ttk.Frame):
+@@ -117,34 +118,95 @@
+ 
+ class RawFinderCanvas(ttk.Frame):
+     def __init__(self,parent,app):
+-        super().__init__(parent); self.app=app; self.canvas=tk.Canvas(self,bg='#ffffff',highlightthickness=0); self.canvas.pack(fill='both',expand=True); self.canvas.bind('<Configure>',lambda e:self.redraw())
++        super().__init__(parent); self.app=app; self.canvas=tk.Canvas(self,bg='#ffffff',highlightthickness=0); self.canvas.pack(fill='both',expand=True)
++        self.canvas.bind('<Configure>',lambda e:self.redraw()); self.canvas.bind('<Button-1>',self._press); self.canvas.bind('<B1-Motion>',self._drag); self.canvas.bind('<ButtonRelease-1>',self._release); self.canvas.bind('<Button-3>',self._context)
++        self.page_start=0; self.bits=16; self.step=2; self.width=16; self.rows=22; self.left=92; self.right=500; self.top=22; self.band=20; self.selection_start=None; self.selection_end=None
++    def clear_selection(self):
++        self.selection_start=self.selection_end=None; self.redraw(); self.app.finder_selection_changed(None)
++    def selection(self):
++        if self.selection_start is None or self.selection_end is None:return None
++        g=linear_selection_geometry(self.selection_start,self.selection_end,self.width)
++        g.update({'address':self.page_start+g['start_index']*self.step,'bits':self.bits,'signed':bool(self.app.signed_var.get()),'byte_order':'big' if self.app.endian_var.get()=='BE' else 'little'})
++        return g
++    def _index_at(self,e):
++        x=self.canvas.canvasx(e.x); y=self.canvas.canvasy(e.y)
++        if x<self.left or x>self.right or y<self.top:return None
++        r=int((y-self.top)//self.band); cellw=(self.right-self.left)/max(1,self.width); c=int((x-self.left)//max(cellw,1e-6))
++        if r<0 or r>=self.rows or c<0 or c>=self.width:return None
++        i=r*self.width+min(c,self.width-1)
++        off=self.page_start+i*self.step
++        if not self.app.data or off+self.step>len(self.app.data):return None
++        return i
++    def _press(self,e):
++        i=self._index_at(e)
++        if i is None:return
++        self.selection_start=self.selection_end=i; self.redraw(); self.app.finder_selection_changed(self.selection())
++    def _drag(self,e):
++        i=self._index_at(e)
++        if i is None or self.selection_start is None:return
++        self.selection_end=i; self.redraw(); self.app.finder_selection_changed(self.selection())
++    def _release(self,e):
++        if self.selection_start is not None:self.app.finder_selection_changed(self.selection())
++    def _context(self,e):
++        i=self._index_at(e)
++        if i is not None and self.selection_start is None:self.selection_start=self.selection_end=i
++        menu=tk.Menu(self,tearoff=0); menu.add_command(label='Create map from selection',command=self.app.create_map_from_finder_selection); menu.add_command(label='Bookmark selection start',command=lambda:self.app.add_bookmark((self.selection() or {}).get('address',self.app._current_addr()))); menu.add_separator(); menu.add_command(label='Clear selection',command=self.clear_selection); menu.tk_popup(e.x_root,e.y_root)
++    def _draw_selection(self):
++        c=self.canvas; c.delete('finder_selection')
++        if self.selection_start is None or self.selection_end is None:return
++        lo=min(self.selection_start,self.selection_end); hi=max(self.selection_start,self.selection_end); cellw=(self.right-self.left)/max(1,self.width)
++        for r in range(self.rows):
++            r0=r*self.width; r1=r0+self.width-1; a=max(lo,r0); b=min(hi,r1)
++            if a>b:continue
++            ca=a-r0; cb=b-r0
++            x0=self.left+ca*cellw; x1=self.left+(cb+1)*cellw; y0=self.top+r*self.band; y1=y0+self.band
++            c.create_rectangle(x0,y0,x1,y1,fill='#cfe8ff',outline='#4d9bd6',stipple='gray50',tags='finder_selection')
+     def redraw(self):
+         c=self.canvas; c.delete('all'); data=self.app.data
+         if data is None:return
+-        bits=int(self.app.bits_var.get()); step=bits//8; signed=self.app.signed_var.get(); endian='big' if self.app.endian_var.get()=='BE' else 'little'; width=max(4,int(self.app.finder_width_var.get() or 16)); rows=22
+-        a=max(0,min(self.app._current_addr(),len(data)-step)); a-=a%step; total=width*rows; vals=[]
++        old_sig=(self.page_start,self.bits,self.step,self.width)
++        self.bits=int(self.app.bits_var.get()); self.step=self.bits//8; signed=self.app.signed_var.get(); endian='big' if self.app.endian_var.get()=='BE' else 'little'; self.width=max(4,int(self.app.finder_width_var.get() or 16)); self.rows=22
++        a=max(0,min(self.app._current_addr(),len(data)-self.step)); a-=a%self.step; self.page_start=a
++        if old_sig!=(self.page_start,self.bits,self.step,self.width) and self.selection_start is not None:
++            self.selection_start=self.selection_end=None; self.app.finder_selection_changed(None)
++        total=self.width*self.rows; vals=[]
+         for i in range(total):
+-            off=a+i*step
+-            if off+step>len(data):break
+-            vals.append(int.from_bytes(data[off:off+step],endian,signed=signed))
++            off=a+i*self.step
++            if off+self.step>len(data):break
++            vals.append(int.from_bytes(data[off:off+self.step],endian,signed=signed))
+         if not vals:return
+-        mn=min(vals); mx=max(vals); span=mx-mn or 1; W=max(c.winfo_width(),500); H=max(c.winfo_height(),350); left=92; right=W-18; top=22; band=max(18,(H-top-18)/rows)
+-        c.create_text(8,5,text=f'Raw 2D Finder • {bits}-bit {"S" if signed else "U"} {endian.upper()} • width {width}',anchor='nw',font=('Segoe UI',9,'bold'),fill='#263238')
+-        for r in range(rows):
+-            base=top+r*band; segment=vals[r*width:(r+1)*width]
++        mn=min(vals); mx=max(vals); span=mx-mn or 1; W=max(c.winfo_width(),500); H=max(c.winfo_height(),350); self.left=92; self.right=W-18; self.top=22; self.band=max(18,(H-self.top-18)/self.rows)
++        c.create_text(8,5,text=f'Raw 2D Finder • {self.bits}-bit {"S" if signed else "U"} {endian.upper()} • width {self.width}',anchor='nw',font=('Segoe UI',9,'bold'),fill='#263238')
++        for r in range(self.rows):
++            base=self.top+r*self.band; segment=vals[r*self.width:(r+1)*self.width]
+             if not segment:break
+-            addr=a+r*width*step; c.create_text(left-7,base+band/2,text=f'{addr:06X}',anchor='e',font=('Consolas',8),fill='#555'); c.create_line(left,base+band,right,base+band,fill='#e5e8ea')
++            addr=a+r*self.width*self.step; c.create_text(self.left-7,base+self.band/2,text=f'{addr:06X}',anchor='e',font=('Consolas',8),fill='#555'); c.create_line(self.left,base+self.band,self.right,base+self.band,fill='#e5e8ea')
+             pts=[]
+             for col,v in enumerate(segment):
+-                x=left+(right-left)*(col/max(1,width-1)); y=base+band-3-(band-6)*((v-mn)/span); pts.extend((x,y))
++                x=self.left+(self.right-self.left)*(col/max(1,self.width-1)); y=base+self.band-3-(self.band-6)*((v-mn)/span); pts.extend((x,y))
+             if len(pts)>=4:c.create_line(*pts,fill='#0067b1',width=1.25)
+-        c.create_text(right,5,text=f'page min {mn}  max {mx}',anchor='ne',font=('Consolas',8),fill='#666')
++        self._draw_selection(); c.create_text(self.right,5,text=f'page min {mn}  max {mx}',anchor='ne',font=('Consolas',8),fill='#666')
++
++class DetachedMapWindow(tk.Toplevel):
++    def __init__(self,app,m):
++        super().__init__(app); self.app=app; self.m=m; self.title(f'{m.uid} — {m.name}'); self.geometry('980x650'); self.protocol('WM_DELETE_WINDOW',self.close)
++        bar=ttk.Frame(self,padding=3); bar.pack(fill='x'); ttk.Label(bar,text=f'{m.uid}  0x{m.address:X}  {m.rows}×{m.cols}  {"S" if m.signed else "U"}{m.bits} {m.byte_order.upper()}',font=('Segoe UI',9,'bold')).pack(side='left')
++        ttk.Button(bar,text='Focus in main',command=lambda:app.show_map(m)).pack(side='right',padx=2); ttk.Button(bar,text='Properties',command=lambda:(app.show_map(m),app.map_properties())).pack(side='right',padx=2)
++        nb=ttk.Notebook(self); nb.pack(fill='both',expand=True); t1=ttk.Frame(nb); t2=ttk.Frame(nb); t3=ttk.Frame(nb); nb.add(t1,text='Table'); nb.add(t2,text='2D'); nb.add(t3,text='3D')
++        self.matrix=MapMatrix(t1,on_edit=lambda idx:(app.show_map(m),app.edit_map_cell(idx))); self.matrix.pack(fill='both',expand=True); self.p2=PlotCanvas(t2,'2d'); self.p2.pack(fill='both',expand=True); self.p3=PlotCanvas(t3,'3d'); self.p3.pack(fill='both',expand=True); self.refresh()
++    def refresh(self):
++        if not self.winfo_exists() or self.app.data is None:return
++        self.matrix.render(self.app.data,self.m,self.app.eng_var.get()=='Engineering',False); self.p2.set_map(self.app.data,self.m); self.p3.set_map(self.app.data,self.m)
++    def close(self):
++        try:self.app.detached_windows.remove(self)
++        except ValueError:pass
++        self.destroy()
+ 
+ class ClassicApp(tk.Tk):
+     def __init__(self):
+         super().__init__(); self.title(APP_TITLE); self.geometry('1540x940'); self.minsize(1120,700)
+-        self.project=None; self.compare=None; self.maps=native_rev15_catalog(); self.native_maps={m.uid:m for m in self.maps}; self.current_map=None; self.tree_kind={}; self.map_iids={}; self.candidates=[]; self.transpose=False
+-        self.bits_var=tk.StringVar(value='16'); self.signed_var=tk.BooleanVar(value=False); self.radix_var=tk.StringVar(value='DEC'); self.endian_var=tk.StringVar(value='BE'); self.eng_var=tk.StringVar(value='Engineering'); self.addr_var=tk.StringVar(value='0x1F0000'); self.finder_width_var=tk.StringVar(value='16'); self.version_var=tk.StringVar(value='Working'); self.search_var=tk.StringVar()
++        self.project=None; self.compare=None; self.maps=native_rev15_catalog(); self.native_maps={m.uid:m for m in self.maps}; self.current_map=None; self.tree_kind={}; self.map_iids={}; self.candidates=[]; self.transpose=False; self.detached_windows=[]
++        self.bits_var=tk.StringVar(value='16'); self.signed_var=tk.BooleanVar(value=False); self.radix_var=tk.StringVar(value='DEC'); self.endian_var=tk.StringVar(value='BE'); self.eng_var=tk.StringVar(value='Engineering'); self.addr_var=tk.StringVar(value='0x1F0000'); self.finder_width_var=tk.StringVar(value='16'); self.version_var=tk.StringVar(value='Working'); self.search_var=tk.StringVar(); self.finder_sel_var=tk.StringVar(value='No raw selection')
+         self._style(); self._menu(); self._ui(); self._bindings(); self._rebuild_tree(); self._status('Open a 2 MiB MM8GMC BIN or a MarelliCal project.')
+     @property
+     def data(self):return self.project.working if self.project else None
+@@ -157,13 +219,13 @@
+         st.configure('Tool.TButton',padding=(6,3)); st.configure('Status.TLabel',relief='sunken',padding=(5,2)); st.configure('Treeview',rowheight=22)
+     def _menu(self):
+         m=tk.Menu(self); self.config(menu=m)
+-        f=tk.Menu(m,tearoff=0); m.add_cascade(label='File',menu=f); f.add_command(label='New project from BIN…',accelerator='Ctrl+O',command=self.open_bin); f.add_command(label='Open project…',accelerator='Ctrl+Shift+O',command=self.open_project); f.add_command(label='Open compare BIN…',command=self.open_compare); f.add_command(label='Import XDF…',command=self.load_xdf); f.add_separator(); f.add_command(label='Save project',accelerator='Ctrl+S',command=self.save_project); f.add_command(label='Save project as…',command=lambda:self.save_project(True)); f.add_command(label='Export current BIN…',accelerator='Ctrl+E',command=self.export_bin); f.add_separator(); f.add_command(label='Exit',command=self.destroy)
++        f=tk.Menu(m,tearoff=0); m.add_cascade(label='File',menu=f); f.add_command(label='New project from BIN…',accelerator='Ctrl+O',command=self.open_bin); f.add_command(label='Open project…',accelerator='Ctrl+Shift+O',command=self.open_project); f.add_command(label='Open compare BIN…',command=self.open_compare); f.add_command(label='Import XDF…',command=self.load_xdf); f.add_command(label='Import ASAP2/A2L definitions…',command=self.load_a2l_definitions); f.add_separator(); f.add_command(label='Save project',accelerator='Ctrl+S',command=self.save_project); f.add_command(label='Save project as…',command=lambda:self.save_project(True)); f.add_command(label='Export current BIN…',accelerator='Ctrl+E',command=self.export_bin); f.add_separator(); f.add_command(label='Exit',command=self.destroy)
+         e=tk.Menu(m,tearoff=0); m.add_cascade(label='Edit',menu=e); e.add_command(label='Undo',accelerator='Ctrl+Z',command=self.undo); e.add_command(label='Redo',accelerator='Ctrl+Y',command=self.redo); e.add_separator(); e.add_command(label='Set selected raw…',command=lambda:self.bulk_edit('set')); e.add_command(label='Add raw…',command=lambda:self.bulk_edit('add')); e.add_command(label='Change by percent…',command=lambda:self.bulk_edit('percent')); e.add_command(label='Multiply…',command=lambda:self.bulk_edit('multiply'))
+         v=tk.Menu(m,tearoff=0); m.add_cascade(label='View',menu=v); 
+         for label,idx in [('Data / Hexdump',0),('2D Finder',1),('Map table',2),('2D Map',3),('3D Map',4),('Differences',5)]:v.add_command(label=label,command=lambda i=idx:self.nb.select(i))
+         v.add_separator(); v.add_command(label='Transpose map display',command=self.toggle_transpose)
+         p=tk.Menu(m,tearoff=0); m.add_cascade(label='Project',menu=p); p.add_command(label='Properties…',command=self.project_properties); p.add_command(label='New version…',command=self.new_version); p.add_command(label='Save version snapshot',command=self.save_version); p.add_command(label='Delete current version',command=self.delete_version); p.add_separator(); p.add_command(label='Add bookmark at current address…',command=self.add_bookmark)
+-        mp=tk.Menu(m,tearoff=0); m.add_cascade(label='Map',menu=mp); mp.add_command(label='Properties…',command=self.map_properties); mp.add_command(label='Create map at current address…',command=self.create_map); mp.add_command(label='Find parallel maps',command=self.find_parallel); mp.add_command(label='Find monotonic axis candidates',command=self.scan_axes); mp.add_command(label='Transpose display',command=self.toggle_transpose)
++        mp=tk.Menu(m,tearoff=0); m.add_cascade(label='Map',menu=mp); mp.add_command(label='Properties…',command=self.map_properties); mp.add_command(label='Create map at current address…',command=self.create_map); mp.add_command(label='Create map from 2D Finder selection…',command=self.create_map_from_finder_selection); mp.add_command(label='Open detached map window',command=self.detach_current_map); mp.add_separator(); mp.add_command(label='Find parallel maps',command=self.find_parallel); mp.add_command(label='Find monotonic axis candidates',command=self.scan_axes); mp.add_command(label='Transpose display',command=self.toggle_transpose)
+         t=tk.Menu(m,tearoff=0); m.add_cascade(label='Tools',menu=t); t.add_command(label='Verify checksum',command=self.verify_checksum); t.add_command(label='Correct checksum',command=self.correct_checksum); t.add_command(label='Mask Rear O2 + Catalyst DTCs',command=self.mask_dtc); t.add_separator(); t.add_command(label='Compare current vs Ori',command=self.refresh_differences); t.add_command(label='Reload native REV15 54-map catalog',command=self.reload_native)
+         h=tk.Menu(m,tearoff=0); m.add_cascade(label='Help',menu=h); h.add_command(label='Expert Desktop workflow',command=self.show_workflow); h.add_command(label='About',command=lambda:messagebox.showinfo('About',APP_TITLE+'\nMM8GMC native REV15 / 54-map workspace'))
+     def _toolbar_button(self,parent,text,cmd):ttk.Button(parent,text=text,style='Tool.TButton',command=cmd).pack(side='left',padx=1)
+@@ -190,9 +252,9 @@
+         for frame,title in [(self.data_tab,'Data / Hexdump'),(self.finder_tab,'2D Finder'),(self.map_tab,'Map / Text'),(self.plot2_tab,'2D Map'),(self.plot3_tab,'3D Map'),(self.diff_tab,'Differences')]:self.nb.add(frame,text=title)
+         dbar=ttk.Frame(self.data_tab); dbar.pack(fill='x'); ttk.Button(dbar,text='Edit value @ address',command=self.edit_data_value).pack(side='left',padx=2,pady=2); ttk.Button(dbar,text='Bookmark',command=self.add_bookmark).pack(side='left'); ttk.Button(dbar,text='Create map here',command=self.create_map).pack(side='left'); ttk.Button(dbar,text='Scan axes',command=self.scan_axes).pack(side='left')
+         self.data_text=tk.Text(self.data_tab,font=('Consolas',10),wrap='none',undo=False); dx=ttk.Scrollbar(self.data_tab,orient='horizontal',command=self.data_text.xview); dy=ttk.Scrollbar(self.data_tab,orient='vertical',command=self.data_text.yview); self.data_text.configure(xscrollcommand=dx.set,yscrollcommand=dy.set); self.data_text.pack(fill='both',expand=True); dx.pack(fill='x');
+-        fbar=ttk.Frame(self.finder_tab); fbar.pack(fill='x'); ttk.Label(fbar,text='Row width').pack(side='left',padx=(4,2)); fw=ttk.Spinbox(fbar,from_=4,to=64,textvariable=self.finder_width_var,width=5,command=lambda:self.raw_finder.redraw()); fw.pack(side='left'); fw.bind('<Return>',lambda e:self.raw_finder.redraw()); ttk.Button(fbar,text='Width −',command=lambda:self.change_finder_width(-1)).pack(side='left',padx=2); ttk.Button(fbar,text='Width +',command=lambda:self.change_finder_width(1)).pack(side='left'); ttk.Button(fbar,text='← Page',command=lambda:self.move_finder_page(-1)).pack(side='left',padx=(10,2)); ttk.Button(fbar,text='Page →',command=lambda:self.move_finder_page(1)).pack(side='left'); ttk.Button(fbar,text='Create map here',command=self.create_map).pack(side='left',padx=(10,2)); self.raw_finder=RawFinderCanvas(self.finder_tab,self); self.raw_finder.pack(fill='both',expand=True)
++        fbar=ttk.Frame(self.finder_tab); fbar.pack(fill='x'); ttk.Label(fbar,text='Row width').pack(side='left',padx=(4,2)); fw=ttk.Spinbox(fbar,from_=4,to=64,textvariable=self.finder_width_var,width=5,command=lambda:self.raw_finder.redraw()); fw.pack(side='left'); fw.bind('<Return>',lambda e:self.raw_finder.redraw()); ttk.Button(fbar,text='Width −',command=lambda:self.change_finder_width(-1)).pack(side='left',padx=2); ttk.Button(fbar,text='Width +',command=lambda:self.change_finder_width(1)).pack(side='left'); ttk.Button(fbar,text='← Page',command=lambda:self.move_finder_page(-1)).pack(side='left',padx=(10,2)); ttk.Button(fbar,text='Page →',command=lambda:self.move_finder_page(1)).pack(side='left'); ttk.Button(fbar,text='Create map here',command=self.create_map).pack(side='left',padx=(10,2)); ttk.Button(fbar,text='Create map from selection',command=self.create_map_from_finder_selection).pack(side='left',padx=2); ttk.Label(fbar,textvariable=self.finder_sel_var).pack(side='right',padx=8); self.raw_finder=RawFinderCanvas(self.finder_tab,self); self.raw_finder.pack(fill='both',expand=True)
+         mbar=ttk.Frame(self.map_tab); mbar.pack(fill='x');
+-        for txt,cmd in [('Set',lambda:self.bulk_edit('set')),('+Raw',lambda:self.bulk_edit('add')),('%',lambda:self.bulk_edit('percent')),('×',lambda:self.bulk_edit('multiply')),('Properties',self.map_properties),('Parallel',self.find_parallel),('Transpose',self.toggle_transpose)]:ttk.Button(mbar,text=txt,command=cmd).pack(side='left',padx=1,pady=2)
++        for txt,cmd in [('Set',lambda:self.bulk_edit('set')),('+Raw',lambda:self.bulk_edit('add')),('%',lambda:self.bulk_edit('percent')),('×',lambda:self.bulk_edit('multiply')),('Properties',self.map_properties),('Detach',self.detach_current_map),('Parallel',self.find_parallel),('Transpose',self.toggle_transpose)]:ttk.Button(mbar,text=txt,command=cmd).pack(side='left',padx=1,pady=2)
+         ttk.Label(mbar,text='Display').pack(side='left',padx=(10,2)); eng=ttk.Combobox(mbar,textvariable=self.eng_var,values=('Engineering','Raw'),state='readonly',width=12); eng.pack(side='left'); eng.bind('<<ComboboxSelected>>',lambda e:self.refresh_map())
+         self.matrix=MapMatrix(self.map_tab,on_edit=self.edit_map_cell); self.matrix.pack(fill='both',expand=True)
+         self.plot2=PlotCanvas(self.plot2_tab,'2d'); self.plot2.pack(fill='both',expand=True); self.plot3=PlotCanvas(self.plot3_tab,'3d'); self.plot3.pack(fill='both',expand=True)
+@@ -201,7 +263,7 @@
+         ttk.Label(right,text='Properties / Inspector',font=('Segoe UI',10,'bold')).pack(anchor='w',padx=5,pady=(5,2)); self.props=tk.Text(right,width=44,wrap='word',font=('Segoe UI',9)); self.props.pack(fill='both',expand=True,padx=5,pady=4)
+         self.status_var=tk.StringVar(); self.addr_status=tk.StringVar(value='Addr —'); self.sel_status=tk.StringVar(value='Selection —'); sb=ttk.Frame(self); sb.pack(fill='x',side='bottom'); ttk.Label(sb,textvariable=self.status_var,style='Status.TLabel',anchor='w').pack(side='left',fill='x',expand=True); ttk.Label(sb,textvariable=self.addr_status,style='Status.TLabel').pack(side='left'); ttk.Label(sb,textvariable=self.sel_status,style='Status.TLabel').pack(side='left')
+     def _bindings(self):
+-        self.bind('<Control-o>',lambda e:self.open_bin()); self.bind('<Control-O>',lambda e:self.open_project()); self.bind('<Control-s>',lambda e:self.save_project()); self.bind('<Control-e>',lambda e:self.export_bin()); self.bind('<Control-z>',lambda e:self.undo()); self.bind('<Control-y>',lambda e:self.redo()); self.bind('<F5>',lambda e:self.refresh_all()); self.bind('<KeyPress-w>',lambda e:self._finder_key_width(1)); self.bind('<KeyPress-W>',lambda e:self._finder_key_width(-1))
++        self.bind('<Control-o>',lambda e:self.open_bin()); self.bind('<Control-O>',lambda e:self.open_project()); self.bind('<Control-s>',lambda e:self.save_project()); self.bind('<Control-e>',lambda e:self.export_bin()); self.bind('<Control-z>',lambda e:self.undo()); self.bind('<Control-y>',lambda e:self.redo()); self.bind('<F5>',lambda e:self.refresh_all()); self.bind('<Control-m>',lambda e:self.create_map_from_finder_selection() if self.nb.select()==str(self.finder_tab) else self.create_map()); self.bind('<KeyPress-w>',lambda e:self._finder_key_width(1)); self.bind('<KeyPress-W>',lambda e:self._finder_key_width(-1))
+     def _status(self,s):self.status_var.set(s)
+     def _current_addr(self):
+         try:return int(self.addr_var.get(),0)
+@@ -268,6 +330,26 @@
+         if not p:return
+         try:self.maps=load_xdf(p); self._rebuild_tree(); self._status(f'Loaded XDF {Path(p).name}: {len(self.maps)} maps')
+         except Exception as e:messagebox.showerror('XDF',str(e))
++    def load_a2l_definitions(self):
++        if not self.project:
++            messagebox.showinfo('A2L import','Open a BIN/project first so imported addresses can be range-checked.'); return
++        p=filedialog.askopenfilename(filetypes=[('ASAP2/A2L','*.a2l *.A2L'),('Text definitions','*.txt *.asc'),('All','*.*')])
++        if not p:return
++        try:res=load_a2l(p)
++        except Exception as e:messagebox.showerror('A2L import',str(e));return
++        existing={m.uid for m in self.maps}; accepted=[]; rejected=[]
++        for m in res.maps:
++            if m.address<0 or m.address+m.byte_len>len(self.data):
++                rejected.append(f'{m.name}: range 0x{m.address:X}+{m.byte_len} exceeds image'); continue
++            base=m.uid; n=2
++            while m.uid in existing:m.uid=f'{base}_{n}';n+=1
++            existing.add(m.uid); self.maps.append(m); self.project.custom_maps.append(map_to_dict(m)); accepted.append(m)
++        self._rebuild_tree(); warnings=list(res.warnings)+rejected
++        detail='\n'.join(warnings[:12]); more=f'\n… {len(warnings)-12} more' if len(warnings)>12 else ''
++        msg=f'Imported {len(accepted)} CHARACTERISTIC definitions from {Path(p).name}.\n\nImported objects are review-required when datatype/geometry could not be fully resolved.'
++        if warnings: msg+=f'\n\nWarnings:\n{detail}{more}'
++        messagebox.showinfo('A2L import',msg); self._status(f'A2L import: {len(accepted)} maps added, {len(warnings)} review warning(s)')
++
+     def reload_native(self):self.maps=native_rev15_catalog(); self._apply_project_customizations(); self._rebuild_tree(); self._status(f'Native REV15 catalog: {len(self.maps)} maps')
+     def refresh_all(self):self._update_target(); self._rebuild_tree(); self.refresh_data_view(); self.refresh_map(); self.refresh_differences()
+     def _rebuild_tree(self):
+@@ -311,18 +393,18 @@
+         iid=self.tree.identify_row(e.y); 
+         if not iid:return
+         self.tree.selection_set(iid); kind,obj=self.tree_kind.get(iid,(None,None)); menu=tk.Menu(self,tearoff=0)
+-        if kind=='map':menu.add_command(label='Open map',command=lambda:self.show_map(obj)); menu.add_command(label='Properties…',command=self.map_properties); menu.add_command(label='Find parallel maps',command=self.find_parallel); menu.add_command(label='Bookmark map address',command=lambda:self.add_bookmark(obj.address,obj.name))
++        if kind=='map':menu.add_command(label='Open map',command=lambda:self.show_map(obj)); menu.add_command(label='Open detached window',command=lambda:(self.show_map(obj),self.detach_current_map())); menu.add_command(label='Properties…',command=self.map_properties); menu.add_command(label='Find parallel maps',command=self.find_parallel); menu.add_command(label='Bookmark map address',command=lambda:self.add_bookmark(obj.address,obj.name))
+         elif kind=='candidate':menu.add_command(label='Go to address',command=lambda:self.goto(obj.address)); menu.add_command(label='Create map here…',command=lambda:self.create_map(obj.address,obj.count,1))
+         elif kind=='bookmark':menu.add_command(label='Go to address',command=lambda:self.goto(obj[1])); menu.add_command(label='Delete bookmark',command=lambda:self.delete_bookmark(obj[0]))
+         if menu.index('end') is not None:menu.tk_popup(e.x_root,e.y_root)
+     def show_map(self,m):
+         self.current_map=m; self.addr_var.set(f'0x{m.address:X}'); self._inspect_map(m); self.refresh_map(); self.refresh_data_view(); self.plot2.set_map(self.data,m); self.plot3.set_map(self.data,m); self.addr_status.set(f'Addr 0x{m.address:X}'); self.nb.select(self.map_tab)
+     def _inspect_map(self,m):
+-        self.props.delete('1.0','end'); self.props.insert('end',f'{m.uid}  {m.name}\n\nCategory: {m.category}\nAddress: 0x{m.address:X}\nGeometry: {m.rows} × {m.cols}\nType: {"S" if m.signed else "U"}{m.bits} BE\nUnits: {m.units}\nEquation: {m.equation}\nPolicy: {m.editable_policy}\nConfidence: {m.confidence}\nSource: {m.source}\n\nX axis: {m.x.units} @ {"labels" if m.x.address is None else hex(m.x.address)}\nY axis: {m.y.units} @ {"labels" if m.y.address is None else hex(m.y.address)}\n\n{m.description}')
++        self.props.delete('1.0','end'); self.props.insert('end',f'{m.uid}  {m.name}\n\nCategory: {m.category}\nAddress: 0x{m.address:X}\nGeometry: {m.rows} × {m.cols}\nType: {"S" if m.signed else "U"}{m.bits} {m.byte_order.upper()}\nUnits: {m.units}\nEquation: {m.equation}\nPolicy: {m.editable_policy}\nConfidence: {m.confidence}\nSource: {m.source}\n\nX axis: {m.x.units} @ {"labels" if m.x.address is None else hex(m.x.address)}\nY axis: {m.y.units} @ {"labels" if m.y.address is None else hex(m.y.address)}\n\n{m.description}')
+     def _inspect_candidate(self,x):self.props.delete('1.0','end'); self.props.insert('end',f'Monotonic axis candidate\n\nAddress: 0x{x.address:X}\nCount: {x.count}\nDirection: {x.direction}\nRange: {x.minimum} .. {x.maximum}\nScore: {x.score:.2f}\n\nCandidate detection is structural only; it does not assign ECU semantics.')
+     def refresh_map(self):
+         if not self.project or not self.current_map:return
+-        self.matrix.render(self.data,self.current_map,self.eng_var.get()=='Engineering',self.transpose); self.plot2.set_map(self.data,self.current_map); self.plot3.set_map(self.data,self.current_map)
++        self.matrix.render(self.data,self.current_map,self.eng_var.get()=='Engineering',self.transpose); self.plot2.set_map(self.data,self.current_map); self.plot3.set_map(self.data,self.current_map); [w.refresh() for w in list(self.detached_windows) if w.winfo_exists()]
+     def goto(self,a):self.addr_var.set(f'0x{int(a):X}');self.refresh_data_view();self.nb.select(self.data_tab)
+     def goto_address(self):self.goto(self._current_addr())
+     def refresh_data_view(self):
+@@ -354,6 +436,23 @@
+         try:w=int(self.finder_width_var.get())
+         except:w=16
+         self.goto(max(0,self._current_addr()+direction*w*22*step)); self.nb.select(self.finder_tab)
++    def finder_selection_changed(self,sel):
++        if not sel:self.finder_sel_var.set('No raw selection');self.sel_status.set('Selection —');return
++        end=sel['address']+(sel['count']*(sel['bits']//8))-1
++        shape=f"{sel['rows']}×{sel['cols']}" if sel.get('clean_rect') else f"1×{sel['count']} fallback"
++        self.finder_sel_var.set(f"0x{sel['address']:X}..0x{end:X} • {shape} • {sel['count']} values")
++        self.addr_status.set(self.finder_sel_var.get()); self.sel_status.set(f"{sel['count']} values selected")
++    def create_map_from_finder_selection(self):
++        if not self.project:return
++        sel=self.raw_finder.selection() if hasattr(self,'raw_finder') else None
++        if not sel:messagebox.showinfo('2D Finder','Drag across the raw 2D Finder first, then create a map from that selection.');return
++        if not sel.get('clean_rect'):
++            messagebox.showinfo('Selection geometry','This continuous byte span does not align to complete Finder rows. MarelliCal will prefill it as a 1×N contiguous map rather than inventing a row stride. You can change geometry manually after validating the structure.')
++        self.create_map(sel['address'],sel['cols'],sel['rows'],bits=sel['bits'],signed=sel['signed'],byte_order=sel['byte_order'],source_note='2D Finder selection')
++    def detach_current_map(self):
++        if not self.project or not self.current_map:return
++        w=DetachedMapWindow(self,self.current_map); self.detached_windows.append(w); self._status(f'Detached {self.current_map.uid} into a separate map window')
++
+     def edit_data_value(self):
+         if not self.project:return
+         bits=int(self.bits_var.get()); step=bits//8; a=self._current_addr(); signed=self.signed_var.get(); endian='big' if self.endian_var.get()=='BE' else 'little'
+@@ -364,6 +463,8 @@
+     def edit_map_cell(self,index):
+         if not self.project or not self.current_map:return
+         m=self.current_map; old=read_map(self.data,m)[index]
++        if m.editable_policy=='import_review':
++            messagebox.showwarning('Definition review required','This imported definition is review-required. Validate address, geometry, data type, byte order and axes in Map Properties, then change Edit policy to expert_raw before writing.'); return
+         if 'warn' in m.editable_policy and not messagebox.askyesno('Research / protected map','This definition carries an evidence warning. Continue with expert raw edit?'):return
+         v=simpledialog.askinteger('Edit map cell',f'{m.name}\nCell {index}\nOld raw: {old}\nEngineering: {engineer(old,m.equation)}\nNew raw integer:')
+         if v is None:return
+@@ -371,10 +472,11 @@
+     def apply_map_values(self,values:dict[int,int],label:str):
+         m=self.current_map; step=m.bits//8; writes=[]
+         for i,v in values.items():
+-            raw=int(v).to_bytes(step,'big',signed=m.signed); a=m.address+i*step; writes.extend((a+j,b) for j,b in enumerate(raw))
++            raw=int(v).to_bytes(step,m.byte_order,signed=m.signed); a=m.address+i*step; writes.extend((a+j,b) for j,b in enumerate(raw))
+         self.project.patch_bytes(label,writes); self.after_edit()
+     def bulk_edit(self,mode):
+         if not self.project or not self.current_map:return
++        if self.current_map.editable_policy=='import_review': messagebox.showwarning('Definition review required','Review this imported definition in Map Properties and set Edit policy to expert_raw before writing.'); return
+         idx=self.matrix.selected_indices()
+         if not idx:messagebox.showinfo('Map edit','Select one or more cells first. Shift-click extends a rectangular selection.');return
+         prompt={'set':'Set selected cells to raw value:','add':'Add raw amount:','percent':'Change selected cells by percent:','multiply':'Multiply selected cells by:'}[mode]
+@@ -445,15 +547,15 @@
+     def scan_axes(self):
+         if not self.project:return
+         self._status('Scanning calibration area for monotonic axis candidates…');self.update_idletasks();self.candidates=find_axis_candidates(self.data,0x1C0000,0x200000,min_count=6,max_count=32,max_results=250);self._rebuild_tree();self._status(f'Axis candidate scan complete: {len(self.candidates)} structural candidates. No semantics assigned.')
+-    def create_map(self,address=None,cols=None,rows=None):
++    def create_map(self,address=None,cols=None,rows=None,bits=None,signed=None,byte_order=None,source_note='Classic manual'):
+         if not self.project:return
+-        address=self._current_addr() if address is None else address; top=tk.Toplevel(self);top.title('Create map definition');top.geometry('420x470'); fields={}
+-        defaults={'UID':f'USR_{len([m for m in self.maps if m.uid.startswith("USR_")])+1:03d}','Name':'User map','Category':'User / Manual','Address':f'0x{address:X}','Rows':str(rows or 1),'Columns':str(cols or 16),'Bits':'16','Signed':'0','Units':'RAW','Equation':'X','X axis address':'','X axis units':'','X axis equation':'X','Y axis address':'','Y axis units':'','Y axis equation':'X'}
++        address=self._current_addr() if address is None else address; top=tk.Toplevel(self);top.title('Create map definition');top.geometry('440x590'); fields={}
++        defaults={'UID':f'USR_{len([m for m in self.maps if m.uid.startswith("USR_")])+1:03d}','Name':'User map','Category':'User / Manual','Address':f'0x{address:X}','Rows':str(rows or 1),'Columns':str(cols or 16),'Bits':str(bits or 16),'Signed':'1' if signed else '0','Byte order':('little' if str(byte_order).lower().startswith('l') else 'big'),'Units':'RAW','Equation':'X','X axis address':'','X axis units':'','X axis equation':'X','Y axis address':'','Y axis units':'','Y axis equation':'X'}
+         for r,(k,v) in enumerate(defaults.items()):ttk.Label(top,text=k).grid(row=r,column=0,sticky='e',padx=5,pady=3);var=tk.StringVar(value=v);fields[k]=var;ttk.Entry(top,textvariable=var,width=30).grid(row=r,column=1,sticky='ew',padx=5,pady=3)
+         top.columnconfigure(1,weight=1)
+         def ok():
+             try:
+-                m=MapDef(uid=fields['UID'].get().strip(),name=fields['Name'].get().strip(),category=fields['Category'].get().strip(),address=int(fields['Address'].get(),0),rows=int(fields['Rows'].get()),cols=int(fields['Columns'].get()),bits=int(fields['Bits'].get()),signed=fields['Signed'].get().strip().lower() in ('1','true','yes','s'),units=fields['Units'].get(),equation=fields['Equation'].get(),x=AxisDef(address=int(fields['X axis address'].get(),0) if fields['X axis address'].get().strip() else None,count=int(fields['Columns'].get()),units=fields['X axis units'].get(),equation=fields['X axis equation'].get()),y=AxisDef(address=int(fields['Y axis address'].get(),0) if fields['Y axis address'].get().strip() else None,count=int(fields['Rows'].get()),units=fields['Y axis units'].get(),equation=fields['Y axis equation'].get()),editable_policy='expert_raw',confidence='USER_DEFINED',source='Classic manual')
++                order='little' if fields['Byte order'].get().strip().lower().startswith('l') else 'big'; m=MapDef(uid=fields['UID'].get().strip(),name=fields['Name'].get().strip(),category=fields['Category'].get().strip(),address=int(fields['Address'].get(),0),rows=int(fields['Rows'].get()),cols=int(fields['Columns'].get()),bits=int(fields['Bits'].get()),signed=fields['Signed'].get().strip().lower() in ('1','true','yes','s'),byte_order=order,units=fields['Units'].get(),equation=fields['Equation'].get(),x=AxisDef(address=int(fields['X axis address'].get(),0) if fields['X axis address'].get().strip() else None,count=int(fields['Columns'].get()),units=fields['X axis units'].get(),equation=fields['X axis equation'].get(),byte_order=order),y=AxisDef(address=int(fields['Y axis address'].get(),0) if fields['Y axis address'].get().strip() else None,count=int(fields['Rows'].get()),units=fields['Y axis units'].get(),equation=fields['Y axis equation'].get(),byte_order=order),editable_policy='expert_raw',confidence='USER_DEFINED',source=source_note)
+                 if m.address<0 or m.address+m.byte_len>len(self.data):raise ValueError('map exceeds image')
+                 self.maps.append(m);self.project.custom_maps.append(map_to_dict(m));self._rebuild_tree();self.show_map(m);top.destroy()
+             except Exception as e:messagebox.showerror('Create map',str(e),parent=top)
+@@ -461,16 +563,16 @@
+     def map_properties(self):
+         m=self.current_map
+         if not m:return
+-        top=tk.Toplevel(self);top.title('Map properties');top.geometry('560x700'); fields={}; defaults={'Name':m.name,'Category':m.category,'Address':f'0x{m.address:X}','Rows':m.rows,'Columns':m.cols,'Bits':m.bits,'Signed':'1' if m.signed else '0','Units':m.units,'Equation':m.equation,'X axis address':'' if m.x.address is None else f'0x{m.x.address:X}','X axis units':m.x.units,'X axis equation':m.x.equation,'Y axis address':'' if m.y.address is None else f'0x{m.y.address:X}','Y axis units':m.y.units,'Y axis equation':m.y.equation,'Description':m.description}
++        top=tk.Toplevel(self);top.title('Map properties');top.geometry('580x760'); fields={}; defaults={'Name':m.name,'Category':m.category,'Address':f'0x{m.address:X}','Rows':m.rows,'Columns':m.cols,'Bits':m.bits,'Signed':'1' if m.signed else '0','Byte order':m.byte_order,'Edit policy':m.editable_policy,'Units':m.units,'Equation':m.equation,'X axis address':'' if m.x.address is None else f'0x{m.x.address:X}','X axis units':m.x.units,'X axis equation':m.x.equation,'Y axis address':'' if m.y.address is None else f'0x{m.y.address:X}','Y axis units':m.y.units,'Y axis equation':m.y.equation,'Description':m.description}
+         for r,(k,v) in enumerate(defaults.items()):ttk.Label(top,text=k).grid(row=r,column=0,sticky='ne',padx=5,pady=3);var=tk.StringVar(value=str(v));fields[k]=var;w=ttk.Entry(top,textvariable=var,width=45);w.grid(row=r,column=1,sticky='ew',padx=5,pady=3)
+         top.columnconfigure(1,weight=1)
+         def save():
+             try:
+-                old_uid=m.uid;m.name=fields['Name'].get();m.category=fields['Category'].get();m.address=int(fields['Address'].get(),0);m.rows=int(fields['Rows'].get());m.cols=int(fields['Columns'].get());m.bits=int(fields['Bits'].get());m.signed=fields['Signed'].get().lower() in ('1','true','yes','s');m.units=fields['Units'].get();m.equation=fields['Equation'].get();m.description=fields['Description'].get()
+-                m.x.address=int(fields['X axis address'].get(),0) if fields['X axis address'].get().strip() else None; m.x.count=m.cols; m.x.units=fields['X axis units'].get(); m.x.equation=fields['X axis equation'].get()
+-                m.y.address=int(fields['Y axis address'].get(),0) if fields['Y axis address'].get().strip() else None; m.y.count=m.rows; m.y.units=fields['Y axis units'].get(); m.y.equation=fields['Y axis equation'].get()
++                old_uid=m.uid;m.name=fields['Name'].get();m.category=fields['Category'].get();m.address=int(fields['Address'].get(),0);m.rows=int(fields['Rows'].get());m.cols=int(fields['Columns'].get());m.bits=int(fields['Bits'].get());m.signed=fields['Signed'].get().lower() in ('1','true','yes','s');m.byte_order='little' if fields['Byte order'].get().strip().lower().startswith('l') else 'big';m.editable_policy=fields['Edit policy'].get().strip() or m.editable_policy;m.units=fields['Units'].get();m.equation=fields['Equation'].get();m.description=fields['Description'].get()
++                m.x.address=int(fields['X axis address'].get(),0) if fields['X axis address'].get().strip() else None; m.x.count=m.cols; m.x.units=fields['X axis units'].get(); m.x.equation=fields['X axis equation'].get(); m.x.byte_order=m.byte_order
++                m.y.address=int(fields['Y axis address'].get(),0) if fields['Y axis address'].get().strip() else None; m.y.count=m.rows; m.y.units=fields['Y axis units'].get(); m.y.equation=fields['Y axis equation'].get(); m.y.byte_order=m.byte_order
+                 if m.address+m.byte_len>len(self.data):raise ValueError('map exceeds image')
+-                self.project.property_overrides[old_uid]={'name':m.name,'category':m.category,'address':m.address,'rows':m.rows,'cols':m.cols,'bits':m.bits,'signed':m.signed,'units':m.units,'equation':m.equation,'description':m.description,'x':asdict(m.x),'y':asdict(m.y)};self._rebuild_tree();self.show_map(m);top.destroy()
++                self.project.property_overrides[old_uid]={'name':m.name,'category':m.category,'address':m.address,'rows':m.rows,'cols':m.cols,'bits':m.bits,'signed':m.signed,'byte_order':m.byte_order,'editable_policy':m.editable_policy,'units':m.units,'equation':m.equation,'description':m.description,'x':asdict(m.x),'y':asdict(m.y)};self._rebuild_tree();self.show_map(m);top.destroy()
+             except Exception as e:messagebox.showerror('Properties',str(e),parent=top)
+         ttk.Button(top,text='Apply project-local properties',command=save).grid(row=len(defaults),column=1,sticky='e',padx=6,pady=10)
+     def toggle_transpose(self):self.transpose=not self.transpose;self.refresh_map();self._status('Map display transposed' if self.transpose else 'Map display normal')
+@@ -507,6 +609,6 @@
+         try:self.project.delete_version(n);self._update_version_combo();self.refresh_all()
+         except Exception as e:messagebox.showerror('Version',str(e))
+     def show_workflow(self):
+-        messagebox.showinfo('Expert Desktop workflow','Playlist-inspired workflow:\n\n1. Open BIN / project and keep Ori immutable.\n2. Choose 8/16/32-bit, signed/unsigned, decimal/hex and endian in Data view.\n3. Use 2D Finder and change row width until raw structures align; then use map 2D/3D, native maps, or axis-candidate scan to investigate.\n4. Create/rename maps and document axes/units in Properties.\n5. Find exact parallel map blocks when looking for related structures.\n6. Edit selected map cells with Set, +Raw, %, or multiply.\n7. Save tune versions and compare current vs Ori or another BIN.\n8. Verify/correct checksum before exporting.\n\nStructural candidate detection never assigns ECU semantics automatically.')
++        messagebox.showinfo('Expert Desktop workflow','Playlist-inspired workflow:\n\n1. Open BIN / project and keep Ori immutable.\n2. Choose 8/16/32-bit, signed/unsigned, decimal/hex and endian in Data view.\n3. Use 2D Finder and change row width until raw structures align. Drag-select a raw span, then Create map from selection (Ctrl+M) to prefill address/geometry/type.\n4. Create/rename maps and document axes/units in Properties, or import reviewable ASAP2/A2L CHARACTERISTIC definitions.\n5. Find exact parallel map blocks and detach maps into separate Table/2D/3D windows for side-by-side work.\n6. Edit selected map cells with Set, +Raw, %, or multiply. Imported review-required definitions remain locked until explicitly reviewed.\n7. Save tune versions and compare current vs Ori or another BIN.\n8. Verify/correct checksum before exporting.\n\nStructural candidate detection never assigns ECU semantics automatically.')
+ 
+ if __name__=='__main__':ClassicApp().mainloop()
+--- /dev/null
++++ b/classic/definition_importer.py
+@@ -0,0 +1,166 @@
++from __future__ import annotations
++from dataclasses import dataclass
++from pathlib import Path
++import re
++from typing import Iterable
++
++from mm8gmc_core import MapDef, AxisDef
++
++TYPE_MAP={
++    'UBYTE':(8,False),'SBYTE':(8,True),'UWORD':(16,False),'SWORD':(16,True),
++    'ULONG':(32,False),'SLONG':(32,True),'FLOAT32_IEEE':(32,True),'FLOAT64_IEEE':(64,True),
++}
++
++@dataclass
++class DefinitionImportResult:
++    maps:list[MapDef]
++    warnings:list[str]
++    source_format:str='ASAP2/A2L'
++
++
++def _strip_comments(text:str)->str:
++    text=re.sub(r'/\*.*?\*/',' ',text,flags=re.S)
++    text=re.sub(r'//[^\n]*',' ',text)
++    return text
++
++
++def _tokens(text:str)->list[str]:
++    # Keep quoted descriptions/units intact, otherwise split on whitespace.
++    return [m.group(0) for m in re.finditer(r'"(?:\\.|[^"\\])*"|[^\s]+',text)]
++
++
++def _unquote(s:str)->str:
++    if len(s)>=2 and s[0]=='"' and s[-1]=='"':
++        return bytes(s[1:-1],'utf-8').decode('unicode_escape')
++    return s
++
++
++def _num(s:str,default:int|float=0):
++    try:
++        if isinstance(s,str) and s.lower().startswith('0x'): return int(s,16)
++        return float(s) if ('.' in s or 'e' in s.lower()) else int(s,10)
++    except Exception:return default
++
++
++def _blocks(text:str,kind:str)->Iterable[str]:
++    rx=re.compile(r'/begin\s+'+re.escape(kind)+r'\b(.*?)/end\s+'+re.escape(kind)+r'\b',re.I|re.S)
++    return (m.group(1) for m in rx.finditer(text))
++
++
++def _byte_order(block:str,default='big')->str:
++    m=re.search(r'\bBYTE_ORDER\s+(MSB_FIRST|MSB_LAST|LSB_FIRST|LSB_LAST)\b',block,re.I)
++    if not m:return default
++    v=m.group(1).upper()
++    return 'little' if 'LSB' in v else 'big'
++
++
++def _parse_compu(text:str)->dict[str,tuple[str,str]]:
++    out={}
++    for block in _blocks(text,'COMPU_METHOD'):
++        t=_tokens(block)
++        if len(t)<3:continue
++        name=t[0]; kind=t[2].upper(); unit=_unquote(t[4]) if len(t)>4 else ''
++        eq='X'
++        m=re.search(r'\bCOEFFS_LINEAR\s+([^\s]+)\s+([^\s]+)',block,re.I)
++        if m:
++            a=float(_num(m.group(1),1)); b=float(_num(m.group(2),0))
++            eq=f'X*{a:g}' + (f'+{b:g}' if b>0 else f'{b:g}' if b<0 else '')
++        elif kind in ('IDENTICAL','NO_COMPU_METHOD'):
++            eq='X'
++        out[name]=(eq,unit)
++    return out
++
++
++def _layout_datatypes(text:str)->dict[str,dict]:
++    out={}
++    for block in _blocks(text,'RECORD_LAYOUT'):
++        t=_tokens(block)
++        if not t:continue
++        name=t[0]; spec={'fnc':None,'axes':{}}
++        m=re.search(r'\bFNC_VALUES\b[^\n\r]*?\b(UBYTE|SBYTE|UWORD|SWORD|ULONG|SLONG|FLOAT32_IEEE|FLOAT64_IEEE)\b',block,re.I)
++        if m:spec['fnc']=m.group(1).upper()
++        for axis in ('X','Y','Z','4','5'):
++            m=re.search(r'\bAXIS_PTS_'+axis+r'\b[^\n\r]*?\b(UBYTE|SBYTE|UWORD|SWORD|ULONG|SLONG|FLOAT32_IEEE|FLOAT64_IEEE)\b',block,re.I)
++            if m:spec['axes'][axis]=m.group(1).upper()
++        out[name]=spec
++    return out
++
++
++def _parse_axis_pts(text:str,layouts:dict,compu:dict,default_order:str)->dict[str,AxisDef]:
++    out={}
++    for block in _blocks(text,'AXIS_PTS'):
++        head=block.split('/begin',1)[0]
++        t=_tokens(head)
++        if len(t)<8:continue
++        # ASAP2 AXIS_PTS: name desc address inputQty recordLayout maxDiff conversion maxPts lower upper
++        name=t[0]; address=int(_num(t[2],0)); layout=t[4] if len(t)>4 else ''; conv=t[6] if len(t)>6 else ''; count=int(_num(t[7],0)) if len(t)>7 else 0
++        dtype=(layouts.get(layout,{}).get('axes',{}).get('X') or layouts.get(layout,{}).get('fnc') or 'UWORD').upper()
++        bits,signed=TYPE_MAP.get(dtype,(16,False)); eq,unit=compu.get(conv,('X',''))
++        out[name]=AxisDef(address=address or None,count=count,bits=bits,signed=signed,units=unit,equation=eq,byte_order=_byte_order(block,default_order))
++    return out
++
++
++def _axis_descrs(block:str,axis_pts:dict,compu:dict,default_order:str)->list[AxisDef]:
++    out=[]
++    for ab in _blocks(block,'AXIS_DESCR'):
++        t=_tokens(ab.split('/begin',1)[0])
++        # type input-quantity conversion max-axis-points lower upper
++        count=int(_num(t[3],0)) if len(t)>3 else 0
++        conv=t[2] if len(t)>2 else ''
++        ref=re.search(r'\bAXIS_PTS_REF\s+([^\s]+)',ab,re.I)
++        if ref and ref.group(1) in axis_pts:
++            a=axis_pts[ref.group(1)]
++            out.append(AxisDef(address=a.address,count=count or a.count,bits=a.bits,signed=a.signed,units=a.units,equation=a.equation,byte_order=a.byte_order))
++        else:
++            eq,unit=compu.get(conv,('X',''))
++            out.append(AxisDef(address=None,count=count,units=unit,equation=eq,byte_order=_byte_order(ab,default_order)))
++    return out
++
++
++def load_a2l(path:str|Path)->DefinitionImportResult:
++    path=Path(path); raw=path.read_text(encoding='latin-1',errors='replace'); text=_strip_comments(raw)
++    default_order=_byte_order(text,'big')
++    layouts=_layout_datatypes(text); compu=_parse_compu(text); axis_pts=_parse_axis_pts(text,layouts,compu,default_order)
++    maps=[]; warnings=[]; seen=set()
++    for idx,block in enumerate(_blocks(text,'CHARACTERISTIC'),1):
++        head=block.split('/begin',1)[0]
++        t=_tokens(head)
++        if len(t)<5:
++            warnings.append(f'CHARACTERISTIC #{idx}: header too short; skipped')
++            continue
++        name=t[0]; desc=_unquote(t[1]); ctype=t[2].upper(); address=int(_num(t[3],0)); layout=t[4]
++        conv=t[6] if len(t)>6 else ''
++        dims=[int(x) for x in re.findall(r'[-+]?\d+', (re.search(r'\bMATRIX_DIM\s+([^\n\r]+)',block,re.I).group(1) if re.search(r'\bMATRIX_DIM\s+([^\n\r]+)',block,re.I) else ''))[:3]]
++        if ctype=='VALUE': rows=cols=1
++        elif ctype=='CURVE': cols=(dims[0] if dims else 1); rows=1
++        elif ctype in ('MAP','CUBOID','CUBE_4','CUBE_5'):
++            cols=dims[0] if dims else 1; rows=dims[1] if len(dims)>1 else 1
++        else:
++            cols=dims[0] if dims else 1; rows=dims[1] if len(dims)>1 else 1
++        dtype=layouts.get(layout,{}).get('fnc')
++        unresolved=[]
++        if not dtype:
++            dtype='UWORD'; unresolved.append(f'record layout {layout!r} has no FNC_VALUES datatype; assumed UWORD')
++        bits,signed=TYPE_MAP.get(dtype,(16,False))
++        if dtype.startswith('FLOAT'):
++            unresolved.append(f'{dtype} is imported as review-only raw integer geometry; floating-point editing is not implemented')
++        eq,unit=compu.get(conv,('X',''))
++        order=_byte_order(block,default_order)
++        axes=_axis_descrs(block,axis_pts,compu,order)
++        x=axes[0] if axes else AxisDef(count=cols,byte_order=order)
++        y=axes[1] if len(axes)>1 else AxisDef(count=rows,byte_order=order)
++        if x.count==0:x.count=cols
++        if y.count==0:y.count=rows
++        if address<=0: unresolved.append('missing/zero address')
++        if not dims and ctype not in ('VALUE',): unresolved.append('MATRIX_DIM absent; geometry may need manual review')
++        uid=f'A2L_{name}'
++        base=uid; n=2
++        while uid in seen: uid=f'{base}_{n}'; n+=1
++        seen.add(uid)
++        policy='import_review' if unresolved else 'expert_raw'
++        notes=('; '.join(unresolved))
++        full_desc=desc + (('\n\nImport review: '+notes) if notes else '')
++        maps.append(MapDef(uid=uid,name=name,description=full_desc,category='Imported / A2L',address=address,rows=max(1,rows),cols=max(1,cols),bits=bits,signed=signed,units=unit or 'RAW',equation=eq,x=x,y=y,editable_policy=policy,confidence='A2L imported — review geometry/scaling',source=path.name,byte_order=order))
++        warnings.extend(f'{name}: {u}' for u in unresolved)
++    if not maps: warnings.append('No CHARACTERISTIC blocks were imported.')
++    return DefinitionImportResult(maps,warnings)
+--- a/classic/map_scanner.py
++++ b/classic/map_scanner.py
+@@ -59,3 +59,19 @@
+         i+=1
+     out.sort(key=lambda x:(-x.score,-x.count,x.address))
+     return out[:max_results]
++
++
++def linear_selection_geometry(start_index:int,end_index:int,row_width:int)->dict:
++    """Describe a continuous raw-finder selection without inventing row strides.
++
++    If the selection is exactly one visual row, return 1 x N. If it spans whole
++    visual rows and starts/ends on row boundaries, preserve the finder width.
++    Otherwise fall back to 1 x N so the resulting map is byte-contiguous.
++    """
++    width=max(1,int(row_width)); lo=min(int(start_index),int(end_index)); hi=max(int(start_index),int(end_index)); count=hi-lo+1
++    sr,sc=divmod(lo,width); er,ec=divmod(hi,width)
++    if sr==er:
++        return {'start_index':lo,'end_index':hi,'count':count,'rows':1,'cols':count,'clean_rect':True}
++    if sc==0 and ec==width-1 and count%width==0:
++        return {'start_index':lo,'end_index':hi,'count':count,'rows':count//width,'cols':width,'clean_rect':True}
++    return {'start_index':lo,'end_index':hi,'count':count,'rows':1,'cols':count,'clean_rect':False}
+--- a/classic/mm8gmc_core.py
++++ b/classic/mm8gmc_core.py
+@@ -14,6 +14,7 @@
+     units: str=''
+     labels: list[float]=field(default_factory=list)
+     equation: str='X'
++    byte_order: str='big'
+ 
+ @dataclass
+ class MapDef:
+@@ -28,6 +29,7 @@
+     signed: bool=False
+     units: str='RAW'
+     equation: str='X'
++    byte_order: str='big'
+     x: AxisDef=field(default_factory=AxisDef)
+     y: AxisDef=field(default_factory=AxisDef)
+     editable_policy: str='expert_raw'
+@@ -93,7 +95,7 @@
+     return out
+ 
+ def _axis_from_native(a:dict)->AxisDef:
+-    return AxisDef(address=_hx(a['address']) if a.get('address') else None,count=int(a.get('count',0)),bits=int(a.get('bits',16)),signed=bool(a.get('signed')),units=a.get('units',''),labels=[float(x) if _is_number(x) else x for x in a.get('labels',[])],equation=a.get('equation','X'))
++    return AxisDef(address=_hx(a['address']) if a.get('address') else None,count=int(a.get('count',0)),bits=int(a.get('bits',16)),signed=bool(a.get('signed')),units=a.get('units',''),labels=[float(x) if _is_number(x) else x for x in a.get('labels',[])],equation=a.get('equation','X'),byte_order=a.get('byte_order','big'))
+ 
+ def _is_number(x):
+     try: float(x); return True
+@@ -104,7 +106,7 @@
+     legacy={d['id']:d for d in REV15_DEFINITIONS}
+     for d in REV15_NATIVE_CATALOG:
+         ld=legacy.get(d['id'],{})
+-        out.append(MapDef(uid=d['id'],name=d['name'],description=ld.get('notes',''),category=d.get('category','REV15'),address=_hx(d['data_address']),rows=int(d.get('rows',1)),cols=int(d.get('cols',1)),bits=int(d.get('bits',16)),signed=bool(d.get('signed')),units=d.get('units','RAW'),equation=d.get('equation','X'),x=_axis_from_native(d.get('x',{})),y=_axis_from_native(d.get('y',{})),editable_policy=d.get('classic_policy','expert_raw'),confidence=d.get('confidence',''),source='Shared core REV15 native'))
++        out.append(MapDef(uid=d['id'],name=d['name'],description=ld.get('notes',''),category=d.get('category','REV15'),address=_hx(d['data_address']),rows=int(d.get('rows',1)),cols=int(d.get('cols',1)),bits=int(d.get('bits',16)),signed=bool(d.get('signed')),units=d.get('units','RAW'),equation=d.get('equation','X'),x=_axis_from_native(d.get('x',{})),y=_axis_from_native(d.get('y',{})),editable_policy=d.get('classic_policy','expert_raw'),confidence=d.get('confidence',''),source='Shared core REV15 native',byte_order=d.get('byte_order','big')))
+     return out
+ 
+ def builtin_rev15_delta()->list[MapDef]:
+@@ -124,7 +126,7 @@
+     units=node.findtext('units') or ''
+     if ed is None: return AxisDef(count=_parse_int(node.findtext('indexcount'),len(labels)),units=units,labels=labels,equation=eq)
+     flags=_parse_int(ed.attrib.get('mmedtypeflags','0'))
+-    return AxisDef(address=_parse_int(ed.attrib.get('mmedaddress','0')) or None,count=_parse_int(node.findtext('indexcount'),len(labels)),bits=_parse_int(ed.attrib.get('mmedelementsizebits','16'),16),signed=bool(flags&1),units=units,labels=labels,equation=eq)
++    return AxisDef(address=_parse_int(ed.attrib.get('mmedaddress','0')) or None,count=_parse_int(node.findtext('indexcount'),len(labels)),bits=_parse_int(ed.attrib.get('mmedelementsizebits','16'),16),signed=bool(flags&1),units=units,labels=labels,equation=eq,byte_order='big')
+ 
+ def load_xdf(path:str|Path)->list[MapDef]:
+     root=ET.parse(path).getroot(); cats={}
+@@ -152,22 +154,22 @@
+         bits=_parse_int(ed.attrib.get('mmedelementsizebits','16'),16); flags=_parse_int(ed.attrib.get('mmedtypeflags','0'))
+         signed=bool(flags&1) or uid in SIGNED_XDF_Z_OVERRIDES
+         eq=(z.find('MATH').attrib.get('equation','X') if z is not None and z.find('MATH') is not None else 'X')
+-        maps.append(MapDef(uid=uid,name=name,description=desc,category=cat,address=_parse_int(ed.attrib['mmedaddress']),rows=rows,cols=cols,bits=bits,signed=signed,units=(z.findtext('units') or '') if z is not None else '',equation=eq,x=_axis_from_xml(axes.get('x')),y=_axis_from_xml(axes.get('y')),editable_policy='expert_raw',confidence='XDF definition',source=Path(path).name))
++        maps.append(MapDef(uid=uid,name=name,description=desc,category=cat,address=_parse_int(ed.attrib['mmedaddress']),rows=rows,cols=cols,bits=bits,signed=signed,units=(z.findtext('units') or '') if z is not None else '',equation=eq,x=_axis_from_xml(axes.get('x')),y=_axis_from_xml(axes.get('y')),editable_policy='expert_raw',confidence='XDF definition',source=Path(path).name,byte_order='big'))
+     return maps
+ 
+-def read_scalar(data:bytes|bytearray,off:int,bits:int,signed:bool)->int:
+-    n=bits//8; return int.from_bytes(data[off:off+n],'big',signed=signed)
++def read_scalar(data:bytes|bytearray,off:int,bits:int,signed:bool,byte_order:str='big')->int:
++    n=bits//8; order='little' if str(byte_order).lower().startswith('l') else 'big'; return int.from_bytes(data[off:off+n],order,signed=signed)
+ 
+-def write_scalar(data:bytearray,off:int,bits:int,signed:bool,value:int):
+-    n=bits//8; data[off:off+n]=int(value).to_bytes(n,'big',signed=signed)
++def write_scalar(data:bytearray,off:int,bits:int,signed:bool,value:int,byte_order:str='big'):
++    n=bits//8; order='little' if str(byte_order).lower().startswith('l') else 'big'; data[off:off+n]=int(value).to_bytes(n,order,signed=signed)
+ 
+ def read_map(data:bytes|bytearray,m:MapDef)->list[int]:
+-    step=m.bits//8; return [read_scalar(data,m.address+i*step,m.bits,m.signed) for i in range(m.count)]
++    step=m.bits//8; return [read_scalar(data,m.address+i*step,m.bits,m.signed,m.byte_order) for i in range(m.count)]
+ 
+ def read_axis(data:bytes|bytearray,a:AxisDef)->list[float|int]:
+     if a.labels: return a.labels
+     if a.address is None or not a.count: return list(range(a.count))
+-    step=a.bits//8; return [read_scalar(data,a.address+i*step,a.bits,a.signed) for i in range(a.count)]
++    step=a.bits//8; return [read_scalar(data,a.address+i*step,a.bits,a.signed,a.byte_order) for i in range(a.count)]
+ 
+ def engineer(raw:int,equation:str)->float|int:
+     eq=(equation or 'X').replace(' ','')
+--- /dev/null
++++ b/classic/tests/test_definition_importer.py
+@@ -0,0 +1,49 @@
++import sys, tempfile, unittest
++from pathlib import Path
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
++from definition_importer import load_a2l
++from mm8gmc_core import MapDef, read_map, write_scalar
++
++A2L='''
++/begin PROJECT P "test"
++ /begin MODULE M "module"
++  BYTE_ORDER MSB_FIRST
++  /begin RECORD_LAYOUT RL_MAP
++    FNC_VALUES 1 UWORD COLUMN_DIR DIRECT
++    AXIS_PTS_X 1 UWORD INDEX_INCR DIRECT
++  /end RECORD_LAYOUT
++  /begin COMPU_METHOD CM_KPA "kpa" RAT_FUNC "%6.1" "kPa"
++    COEFFS_LINEAR 0.1 0
++  /end COMPU_METHOD
++  /begin AXIS_PTS AX_PRESS "pressure" 0x200 IQ RL_MAP 0 CM_KPA 4 0 500
++  /end AXIS_PTS
++  /begin CHARACTERISTIC TEST_MAP "test map" MAP 0x100 RL_MAP 0 CM_KPA 0 1000
++    MATRIX_DIM 4 3
++    /begin AXIS_DESCR STD_AXIS IQ CM_KPA 4 0 500
++      AXIS_PTS_REF AX_PRESS
++    /end AXIS_DESCR
++    /begin AXIS_DESCR STD_AXIS RPM CM_KPA 3 0 7000
++    /end AXIS_DESCR
++  /end CHARACTERISTIC
++ /end MODULE
++/end PROJECT
++'''
++
++class DefinitionImporterTests(unittest.TestCase):
++    def test_a2l_map(self):
++        with tempfile.NamedTemporaryFile('w',suffix='.a2l',delete=False) as f:
++            f.write(A2L); name=f.name
++        r=load_a2l(name); self.assertEqual(len(r.maps),1)
++        m=r.maps[0]
++        self.assertEqual((m.address,m.rows,m.cols,m.bits,m.signed,m.byte_order),(0x100,3,4,16,False,'big'))
++        self.assertEqual(m.x.address,0x200); self.assertEqual(m.x.count,4); self.assertEqual(m.x.units,'kPa'); self.assertEqual(m.x.equation,'X*0.1')
++        self.assertEqual(m.y.count,3); self.assertEqual(m.editable_policy,'expert_raw')
++    def test_unresolved_layout_is_review_required(self):
++        a='''/begin CHARACTERISTIC X "x" CURVE 0x300 UNKNOWN 0 NO_COMPU_METHOD 0 1\nMATRIX_DIM 8\n/end CHARACTERISTIC'''
++        with tempfile.NamedTemporaryFile('w',suffix='.a2l',delete=False) as f:f.write(a); name=f.name
++        r=load_a2l(name); self.assertEqual(r.maps[0].editable_policy,'import_review'); self.assertTrue(r.warnings)
++    def test_little_endian_map_support(self):
++        b=bytearray(8); b[0:2]=(0x1234).to_bytes(2,'little'); m=MapDef(uid='T',name='T',address=0,rows=1,cols=1,bits=16,byte_order='little')
++        self.assertEqual(read_map(b,m),[0x1234]); write_scalar(b,0,16,False,0x4567,'little'); self.assertEqual(read_map(b,m),[0x4567])
++
++if __name__=='__main__':unittest.main()
+--- a/classic/tests/test_project_model.py
++++ b/classic/tests/test_project_model.py
+@@ -18,6 +18,10 @@
+             td=Path(td); src=td/'a.bin'; src.write_bytes(bytes([7])*64); p=ProjectModel(src.read_bytes(),source_path=src); p.patch_bytes('x',[(8,9)]); p.save_snapshot('Tune'); f=td/'x.mcalproj'; p.save(f); q=ProjectModel.load(f); self.assertEqual(q.working[8],9)
+     def test_parallel(self):
+         d=b'xxABCDyyABCDzz'; self.assertEqual(find_parallel_blocks(d,2,4),[8])
++    def test_selection_geometry(self):
++        self.assertEqual(linear_selection_geometry(0,15,16),{'start_index':0,'end_index':15,'count':16,'rows':1,'cols':16,'clean_rect':True})
++        self.assertEqual(linear_selection_geometry(0,31,16)['rows'],2)
++        g=linear_selection_geometry(3,20,16); self.assertEqual((g['rows'],g['cols'],g['clean_rect']),(1,18,False))
+     def test_axis_scan(self):
+         d=bytearray(512); vals=[100,200,300,400,500,600,700,800]
+         for i,v in enumerate(vals):d[100+i*2:102+i*2]=v.to_bytes(2,'big')
+--- a/tools/generate_core.py
++++ b/tools/generate_core.py
+@@ -45,6 +45,10 @@
+ def main():
+     s=json.loads(SCHEMA.read_text(encoding='utf-8'))
+     PYOUT.write_text(generate_py(s),encoding='utf-8')
+-    RSOUT.write_text(generate_rs(s),encoding='utf-8')
+-    print('generated',PYOUT,RSOUT,'native',len(s['native_catalog']))
++    outputs=[str(PYOUT)]
++    if RSOUT.parent.exists():
++        RSOUT.write_text(generate_rs(s),encoding='utf-8'); outputs.append(str(RSOUT))
++    else:
++        print('skip missing Rust target:',RSOUT.parent)
++    print('generated',*outputs,'native',len(s['native_catalog']))
+ if __name__=='__main__': main()
+--- a/tools/verify_generated_sync.py
++++ b/tools/verify_generated_sync.py
+@@ -2,7 +2,7 @@
+ from pathlib import Path
+ import hashlib, subprocess, sys
+ ROOT=Path(__file__).resolve().parents[1]
+-files=[ROOT/'classic/mm8gmc_generated.py',ROOT/'rust/src/generated.rs']
++files=[p for p in [ROOT/'classic/mm8gmc_generated.py',ROOT/'rust/src/generated.rs'] if p.exists()]
+ before={p:hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+ subprocess.check_call([sys.executable,str(ROOT/'tools/generate_core.py')])
+ after={p:hashlib.sha256(p.read_bytes()).hexdigest() for p in files}

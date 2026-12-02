@@ -1,0 +1,35 @@
+{
+  "product": "MarelliCal Classic",
+  "version": "1.8.2",
+  "milestone": "Discovery + Compare Workflow",
+  "status": "PASS",
+  "features": {
+    "finder_axis_assignment": true,
+    "ranked_map_pattern_scanner": true,
+    "similar_parallel_search": true,
+    "side_by_side_compare_workspace": true,
+    "selective_copy_from_source": true,
+    "selective_revert_to_ori": true,
+    "shared_mm8gmc_core_changed": false,
+    "native_rev15_maps": 54
+  },
+  "validation": {
+    "unit_tests": "21/21 PASS",
+    "python_compile": "PASS",
+    "generated_core_sync": "PASS",
+    "gui_virtual_display_smoke": "PASS",
+    "stock_target_checksum": "PASS",
+    "tuned_target_checksum": "PASS",
+    "real_map_scan": "PASS (200 ranked candidates returned at configured cap)",
+    "base_hot_similarity_real_image": [
+      "0x1E1CC2 corr 0.9770",
+      "0x1E1A38 corr 0.9248"
+    ],
+    "fresh_workflow_static_review": "PASS"
+  },
+  "notes": [
+    "Structural scanner results are candidates only; no ECU semantics assigned.",
+    "Similarity correlation does not prove common ECU function.",
+    "No physical ECU programming behavior changed."
+  ]
+}

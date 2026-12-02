@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "target": {
+    "ecu": "MM8GMC",
+    "hardware_id": "MM8GMCHW550",
+    "software_id": "55236518",
+    "variant_id": "8GMCC232",
+    "image_size": 2097152,
+    "byte_order": "big"
+  },
+  "catalog": {
+    "base_revision": "REV14",
+    "base_count": 46,
+    "delta_revision": "REV15",
+    "delta_count": 8,
+    "planned_total": 54
+  },
+  "checksum": {
+    "word_address": 2031638,
+    "complement_address": 2031640,
+    "algorithm": "u16be word == sum(all image bytes) mod 65536; complement == word XOR 0xFFFF",
+    "scope": "validated only for exact 2 MiB HW550/55236518 layout"
+  },
+  "definitions": [
+    {
+      "id": "0x5032",
+      "name": "Injector inverse-flow scalar",
+      "kind": "scalar",
+      "data_address": "0x1DFD88",
+      "element_type": "u16be",
+      "count": 1,
+      "units": "RAW",
+      "confidence": "KNOWN_RAW_HIGH_SEMANTIC",
+      "editable_policy": "injector_studio_only",
+      "notes": "Stock/current supplied images read 5872. Do not equate raw ratio directly with measured injector flow without characterization."
+    },
+    {
+      "id": "0x5033",
+      "name": "Injector pressure-dependent opening addend",
+      "kind": "curve",
+      "axis_address": "0x1DFBB8",
+      "data_address": "0x1DFBD0",
+      "element_type": "u16be",
+      "count": 12,
+      "axis_units": "kPa-like raw/10 provisional",
+      "units": "microsecond-like RAW",
+      "confidence": "HIGH_STRUCTURE_PROVISIONAL_UNITS",
+      "editable_policy": "injector_studio_paired_delta_only",
+      "notes": "Not proven full supplier deadtime."
+    },
+    {
+      "id": "0x5034",
+      "name": "Injector flow vs pressure correction",
+      "kind": "curve",
+      "axis_address": "0x1DFC48",
+      "data_address": "0x1DFC68",
+      "element_type": "u16be",
+      "count": 16,
+      "axis_units": "kPa-like raw/10 provisional",
+      "units": "RAW",
+      "confidence": "HIGH_STRUCTURE_UNRESOLVED_OUTPUT",
+      "editable_policy": "read_only",
+      "notes": "Preserve until output normalization is resolved."
+    },
+    {
+      "id": "0x5035",
+      "name": "Injector density compensation family",
+      "kind": "curve",
+      "axis_address": "0x1DFC88",
+      "data_address": "0x1DFCA8",
+      "element_type": "u16be",
+      "count": 16,
+      "axis_units": "RAW",
+      "units": "RAW",
+      "confidence": "HIGH_STRUCTURE_UNRESOLVED_UNITS",
+      "editable_policy": "read_only",
+      "notes": "Do not auto-normalize from fuel density until semantics are closed."
+    },
+    {
+      "id": "0x5036",
+      "name": "Injector additive voltage correction",
+      "kind": "curve",
+      "axis_address": "0x1DFD08",
+      "data_address": "0x1DFD28",
+      "axis_element_type": "u16be",
+      "element_type": "s16be",
+      "count": 16,
+      "axis_units": "V = raw/16",
+      "units": "signed RAW / microsecond-like",
+      "confidence": "HIGH_STRUCTURE_PROVISIONAL_TIME_CONVENTION",
+      "editable_policy": "injector_studio_paired_delta_only",
+      "notes": "Must decode signed values; stock tail is -25, -50. Distinct from REV14 12-point voltage maps."
+    },
+    {
+      "id": "0x5037",
+      "name": "Injector minimum electrical time family",
+      "kind": "array",
+      "data_address": "0x1DFD8A",
+      "element_type": "u16be",
+      "count": 5,
+      "units": "microsecond-like RAW",
+      "confidence": "KNOWN_RAW_OPEN_OPERATIONAL_STATE",
+      "editable_policy": "injector_studio_manual_only",
+      "notes": "Stock/current supplied images read [500,650,650,500,650]."
+    },
+    {
+      "id": "0x5038",
+      "name": "VVA / air-temperature reference candidate",
+      "kind": "scalar",
+      "data_address": "0x1CA21E",
+      "element_type": "u16be",
+      "count": 1,
+      "units": "RAW",
+      "confidence": "PROBABLE",
+      "editable_policy": "read_only",
+      "notes": "Stock/current supplied images read 40. Not a boost ceiling or pressure limiter."
+    },
+    {
+      "id": "0x5039",
+      "name": "Empirical high-RPM calibration",
+      "kind": "scalar",
+      "data_address": "0x1CAABE",
+      "element_type": "u16be",
+      "count": 1,
+      "units": "RPM-like raw",
+      "confidence": "PROBABLE_FUNCTION_OPEN",
+      "editable_policy": "read_only",
+      "notes": "Observed 6500 stock and 6800 modified. Not proven standalone hard-cut or launch limiter."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+0x5000|Base Hot Lambda|Fuel / Lambda|0x1E11B6|16|20|14|0|lambda|X*0.0009765625|0x1CA710|14|16|0|EFFIC|X*0.00006103515625||0x1CA25A|20|16|0|RPM|X|
+0x5001|Base Cold Lambda|Fuel / Lambda|0x1E13E6|16|20|14|0|lambda|X*0.0009765625|0x1CA710|14|16|0|EFFIC|X*0.00006103515625||0x1CA25A|20|16|0|RPM|X|
+0x5002|Base Hot Lambda - VVA actuation mode|Fuel / Lambda|0x1E1A38|16|20|14|0|lambda|X*0.0009765625|0x1CA710|14|16|0|EFFIC|X*0.00006103515625||0x1CA25A|20|16|0|RPM|X|
+0x5003|Base MultiAir/VVA Early-Closing Angle|MultiAir / VVA|0x1CD986|16|24|24|0|deg|X*0.015625|0x1CDE8C|24|16|0|normalized filling|X*0.00006103515625||0x1CDE5C|24|16|0|RPM-like|X|
+0x5004|TCPL Decel - Normal|Driver Request|0x1D547A|16|16|16|1|request|X*0.0078125||16|16|0|pedal %|X|0,1,2,4,8,10,15,20,30,40,50,60,70,80,90,100||16|16|0|RPM|X|750,1000,1200,1400,1800,2000,2200,2700,3000,3300,4000,4700,5000,5500,6000,6500
+0x5005|TCPL Decel - Sport|Driver Request|0x1D567A|16|16|16|1|request|X*0.0078125||16|16|0|pedal %|X|0,1,2,4,8,10,15,20,30,40,50,60,70,80,90,100||16|16|0|RPM|X|750,1000,1200,1400,1800,2000,2200,2700,3000,3300,4000,4700,5000,5500,6000,6500
+0x5006|TCPL Normal - Normal|Driver Request|0x1D587A|16|16|16|1|request|X*0.0078125||16|16|0|pedal %|X|0,1,2,4,8,10,15,20,30,40,50,60,70,80,90,100||16|16|0|RPM|X|750,1000,1200,1400,1800,2000,2200,2700,3000,3300,4000,4700,5000,5500,6000,6500
+0x5007|TCPL Normal - Sport|Driver Request|0x1D5A7A|16|16|16|1|request|X*0.0078125||16|16|0|pedal %|X|0,1,2,4,8,10,15,20,30,40,50,60,70,80,90,100||16|16|0|RPM|X|750,1000,1200,1400,1800,2000,2200,2700,3000,3300,4000,4700,5000,5500,6000,6500
+0x5008|TPWR Normal - Normal|Driver Request|0x1D5E3A|16|16|16|1|request|X*0.0078125||16|16|0|pedal %|X|0,1,2,4,8,10,15,20,30,40,50,60,70,80,90,100||16|16|0|RPM|X|750,1000,1200,1400,1800,2000,2200,2700,3000,3300,4000,4700,5000,5500,6000,6500
+0x5009|TPWR Normal - Sport|Driver Request|0x1D603A|16|16|16|1|request|X*0.0078125||16|16|0|pedal %|X|0,1,2,4,8,10,15,20,30,40,50,60,70,80,90,100||16|16|0|RPM|X|750,1000,1200,1400,1800,2000,2200,2700,3000,3300,4000,4700,5000,5500,6000,6500
+0x500A|TCPR Decel - Normal [7-row coordinate unresolved]|Research / Partial|0x1D5C7A|16|7|16|1|request|X*0.0625||16|16|0|pedal %|X|0,1,2,4,8,10,15,20,30,40,50,60,70,80,90,100||7|16|0|row index (semantic unresolved)|X|1,2,3,4,5,6,7
+0x500B|TCPR Decel - Sport [7-row coordinate unresolved]|Research / Partial|0x1D5D5A|16|7|16|1|request|X*0.0625||16|16|0|pedal %|X|0,1,2,4,8,10,15,20,30,40,50,60,70,80,90,100||7|16|0|row index (semantic unresolved)|X|1,2,3,4,5,6,7
+0x5010|Base / Nominal Spark (PQAV-like)|Ignition|0x1DE13A|16|20|14|1|deg|X*0.0625|0x1CA710|14|16|0|EFFIC|X*0.00006103515625||0x1CA25A|20|16|0|RPM|X|
+0x5011|Maximum-Torque Spark (TAVMAXOF-like)|Ignition|0x1DD67A|16|20|14|1|deg|X*0.0625|0x1CA710|14|16|0|EFFIC|X*0.00006103515625||0x1CA25A|20|16|0|RPM|X|
+0x5012|Minimum / Protection Spark (TAVMINPR-like)|Ignition|0x1DD21A|16|20|14|1|deg|X*0.0625|0x1CA710|14|16|0|EFFIC|X*0.00006103515625||0x1CA25A|20|16|0|RPM|X|
+0x5013|Lambda Protection vs Coolant Temp - Bank A|Protection / Limits|0x1E1F1A|16|1|16|0|lambda|X*0.0009765625|0x1CA2D2|16|16|1|deg C|X|||1|16|0||X|0
+0x5014|Lambda Protection vs Coolant Temp - Bank B|Protection / Limits|0x1E171A|16|1|16|0|lambda|X*0.0009765625|0x1CA2D2|16|16|1|deg C|X|||1|16|0||X|0
+0x5015|Conditional Final Lambda Boundary / Fallback|Protection / Limits|0x1CA7AC|16|1|1|0|lambda|X*0.0009765625||1|16|0||X|0||1|16|0||X|0
+0x5016|Temperature Lambda-Adjacent Curve [EXEC-BOUND]|Research / Partial|0x1E1EF2|16|1|16|0|lambda-like|X*0.0009765625|0x1CA2D2|16|16|1|deg C|X|||1|16|0||X|0
+0x5017|Ignition RPM Correction / Limit [SYMBOL UNRESOLVED]|Research / Partial|0x1DF48C|16|1|20|1|deg|X*0.0625|0x1CA25A|20|16|0|RPM|X|||1|16|0||X|0
+0x5018|20x24 Air/VVA Control Surface [EXEC-BOUND, SEMANTIC PARTIAL]|Research / Partial|0x1CF62C|16|20|24|0|raw|X|0x1CA3BA|24|16|0|secondary coordinate|X||0x1CF9F2|20|16|0|RPM|X|
+0x5019|Supply-Voltage Compensation Curve A [SUBSYSTEM UNRESOLVED]|Research / Partial|0x1DFC00|16|1|12|0|raw counts|X|0x1DFBE8|12|16|0|V|X*0.001|||1|16|0||X|0
+0x501A|Supply-Voltage Compensation Curve B [SUBSYSTEM UNRESOLVED]|Research / Partial|0x1DFC30|16|1|12|0|raw counts|X|0x1DFC18|12|16|0|V|X*0.001|||1|16|0||X|0
+0x501B|20x14 Lambda-Like Intermediate [EXEC-BOUND]|Research / Partial|0x1E1CC2|16|20|14|0|lambda-like|X*0.0009765625|0x1CA710|14|16|0|EFFIC|X*0.00006103515625||0x1CA25A|20|16|0|RPM|X|
+0x501C|Torque-Model Reference Spark Angle [EXEC-BOUND]|Ignition|0x1CAAF8|16|20|14|0|deg|X*0.0625|0x1CA710|14|16|0|EFFIC|X*0.00006103515625||0x1CA25A|20|16|0|RPM|X|
+0x501D|Ignition Torque-Efficiency Loss vs Spark Delta [EXEC-BOUND]|Ignition|0x1CAAD8|16|1|16|0|% torque loss|X*0.0625|0x1CA60A|16|16|0|deg spark delta|X*0.0625|||1|16|0||X|0
+0x501E|Ignition Torque-Efficiency Loss vs Spark Delta — 6-Channel Model [EXEC-BOUND]|Ignition|0x1CA5AA|16|1|16|0|% torque loss|X*0.0625|0x1CA60A|16|16|0|deg spark delta|X*0.0625|||1|16|0||X|0
+0x501F|P0128 High-RPM Qualification Threshold [EXEC-BOUND]|Diagnostic / Monitors|0x1C139A|16|1|1|0|RPM|X||1|16|0||X|0||1|16|0||X|0
+0x5020|P0128 Low-Speed Branch / VSP Qualification Threshold [EXEC-BOUND]|Diagnostic / Monitors|0x1C1394|8|1|1|0|raw speed counts|X||1|16|0||X|0||1|16|0||X|0
+0x5021|Shared Model/Protection Floor — VVA Mode, RPM x Coolant [EXEC-BOUND, Z RAW]|Research / Partial|0x1DF4B4|16|20|9|0|raw counts|X|0x1CA2F2|9|16|1|deg C|X||0x1CA25A|20|16|0|RPM|X|
+0x5022|Shared Model/Protection Floor Candidate — Non-VVA Coolant [EXEC-BOUND, Z RAW]|Research / Partial|0x1DF9C0|16|20|9|0|raw counts|X|0x1CA2F2|9|16|1|deg C|X||0x1CA25A|20|16|0|RPM|X|
+0x5023|Shared Model/Protection Floor — Alternate Gated Mode [EXEC-BOUND, Z RAW]|Research / Partial|0x1DF740|16|20|8|0|raw counts|X|0x1CA33C|8|16|0|secondary raw|X||0x1CA25A|20|16|0|RPM|X|
+0x5024|Shared Model/Protection Floor Candidate — Non-VVA Secondary State [EXEC-BOUND, Z RAW]|Research / Partial|0x1DF880|16|20|8|0|raw counts|X|0x1CA33C|8|16|0|secondary raw|X||0x1CA25A|20|16|0|RPM|X|
+0x5025|Stoichiometric Air/Fuel Ratio Constant [EXEC-BOUND]|Fuel / Lambda|0x1CA3B6|16|1|1|0|AFR|X/1000|0x1CA3B6|1|16|0|AFR|X/1000|||0|16|0||X|
+0x5026|Ignition Reference State Offsets [EXEC-BOUND]|Ignition|0x1CAACC|16|1|6|1|deg|X*0.0625||6|16|0|state index|X|0,1,2,3,4,5||1|16|0||X|0
+0x5027|NA / Boosted Air-Model Variant Selector [EXEC-BOUND]|Air / Pressure Model|0x1CA21A|8|1|1|0|mode|X||1|16|0||X|0||1|16|0||X|0
+0x5028|Cylinder Filling / VE Correction vs Pressure and RPM [EXEC-BOUND]|Air / Pressure Model|0x1CA812|16|24|12|0|raw filling correction|X|0x1CA324|12|16|0|kPa abs|X*0.1||0x1CA72C|24|16|0|RPM|X|
+0x5029|Cylinder-Filling Pressure Normalizer [EXEC-BOUND]|Air / Pressure Model|0x1CA6B4|16|1|1|0|kPa abs|X*0.1||1|16|0||X|0||1|16|0||X|0
+0x502A|MAP Instance 3 Upper Clamp [EXEC/HOMOLOG]|Air / Pressure Model|0x1E05B8|16|1|1|0|kPa abs|X*0.1||1|16|0||X|0||1|16|0||X|0
+0x502B|MAP Instance 3 Lower Clamp [EXEC/HOMOLOG]|Air / Pressure Model|0x1E05BA|16|1|1|0|kPa abs|X*0.1||1|16|0||X|0||1|16|0||X|0
+0x502C|MAP Instance 3 Gain [EXEC/HOMOLOG]|Air / Pressure Model|0x1E05BE|16|1|1|0|raw coefficient|X||1|16|0||X|0||1|16|0||X|0
+0x502D|MAP Instance 3 Input Offset [EXEC/HOMOLOG]|Air / Pressure Model|0x1E05C0|16|1|1|1|raw ADC offset|X||1|16|0||X|0||1|16|0||X|0
+0x502E|Effective Pressure Schedule - Normal [EXEC-BOUND]|Air / Pressure Model|0x1D11B4|16|1|20|0|kPa abs|X*0.1|0x1CA25A|20|16|0|RPM|X|||1|16|0||X|0
+0x502F|Effective Pressure Schedule - Sport [EXEC-BOUND]|Air / Pressure Model|0x1D11DC|16|1|20|0|kPa abs|X*0.1|0x1CA25A|20|16|0|RPM|X|||1|16|0||X|0
+0x5030|Effective Pressure Schedule - Alternate Normal [EXEC-BOUND]|Air / Pressure Model|0x1D1254|16|1|20|0|kPa abs|X*0.1|0x1CA25A|20|16|0|RPM|X|||1|16|0||X|0
+0x5031|Effective Pressure Schedule - Alternate Sport [EXEC-BOUND]|Air / Pressure Model|0x1D1394|16|1|20|0|kPa abs|X*0.1|0x1CA25A|20|16|0|RPM|X|||1|16|0||X|0
+0x5032|Injector Inverse-Flow Conversion Scalar [RESEARCH / HARDWARE MATCH]|Fuel / Lambda|0x1DFD88|16|1|1|0|raw inverse-flow coefficient|X||1|16|0||X|0||1|16|0||X|0
+0x5033|Injector Pressure-Dependent Opening Addend [RESEARCH]|Fuel / Lambda|0x1DFBD0|16|1|12|0|raw (us-like addend)|X|0x1DFBB8|12|16|0|kPa (provisional)|X/10|||1|16|0||X|0
+0x5034|Injector Flow vs Pressure Correction [RESEARCH]|Fuel / Lambda|0x1DFC68|16|1|16|0|raw correction|X|0x1DFC48|16|16|0|kPa (provisional)|X/10|||1|16|0||X|0
+0x5035|Injector Density Compensation Family [RESEARCH]|Fuel / Lambda|0x1DFCA8|16|1|16|0|raw correction|X|0x1DFC88|16|16|0|raw coordinate|X|||1|16|0||X|0
+0x5036|Injector Signed Voltage Opening Correction [RESEARCH]|Fuel / Lambda|0x1DFD28|16|1|16|1|signed raw (us-like correction)|X|0x1DFD08|16|16|0|V|X/16|||1|16|0||X|0
+0x5037|Injector Electrical Minimum Times / Floors [RESEARCH]|Fuel / Lambda|0x1DFD8A|16|1|5|0|raw (us-like floor)|X||5|16|0|slot|X|1,2,3,4,5||1|16|0||X|0
+0x5038|VVA / Air-Model Temperature Reference [PHYSICAL ROLE PROVISIONAL]|MultiAir / VVA|0x1CA21E|16|1|1|0|deg C (provisional)|X||1|16|0||X|0||1|16|0||X|0
+0x5039|Higher-RPM Empirical Calibration [FUNCTION UNRESOLVED]|Protection / Limits|0x1CAABE|16|1|1|0|RPM (empirical)|X||1|16|0||X|0||1|16|0||X|0

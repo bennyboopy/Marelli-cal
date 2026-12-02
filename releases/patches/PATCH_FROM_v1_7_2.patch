@@ -1,0 +1,1213 @@
+Binary files /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/GUI_PREVIEW.png and /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/GUI_PREVIEW.png differ
+diff -ruN '--exclude=__pycache__' '--exclude=SOURCE_MANIFEST.json' /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/README.md /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/README.md
+--- /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/README.md	2026-10-27 14:34:32.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/README.md	2026-10-27 14:45:24.100871786 +0000
+@@ -1,30 +1,33 @@
+-# MarelliCal Parallel v0.6.4
++# MarelliCal Classic v1.8.0 — Expert Desktop
+ 
+-Two maintained MM8GMC interfaces now consume one generated calibration core.
++MarelliCal Classic is the dense, WinOLS-style interface for the Fiat/Marelli MM8GMC HW550 / SW 55236518 reverse-engineering project.
+ 
+-## Classic / WinOLS-style — v1.7.1
++v1.8.0 is the first GUI pass explicitly informed by the linked **“101: WinOLS Guide - EDC15 Basic Map Finding”** playlist. The goal is functional familiarity — project tree, raw map discovery, representation changes, map properties, axes, parallel maps, versions, compare and multiple visualization modes — while retaining MarelliCal branding and MM8GMC-specific evidence/safety rules.
+ 
+-`classic/classic_app.py` is a runnable Tk expert workspace. It opens 2 MiB BINs, shows strict target/checksum status, preserves an immutable original, provides hex/data and map/table views, optional 2D/3D plotting, compare-to-original, checksum correction, exact DTC masking, export, and optional XDF import. If REV15 XDF is loaded, all XDF tables become available in the map tree.
++Run on Windows:
+ 
+-Windows: double-click `classic/RUN_CLASSIC_WINDOWS.bat`.
++`classic\RUN_CLASSIC_WINDOWS.bat`
+ 
+-## Modern Rust core — v0.6.4
++## Core workflow
+ 
+-`rust/` is a dependency-free shared MM8GMC Rust crate/CLI generated from the same JSON core. It provides strict target recognition, checksum, exact DTC records, and REV15 descriptors. This is ready to integrate into the existing Tauri app, but the current v0.6.2 full Tauri source archive is not raw-accessible in this execution environment, so a rebuilt desktop executable is not claimed.
++1. Open a BIN; MarelliCal creates a project with immutable `Ori` and editable `Working`.
++2. Use the Data view to switch 8/16/32-bit, signed/unsigned, decimal/hex and BE/LE interpretation.
++3. Use **2D Finder** and change row width to visually align raw data structures.
++4. Open one of the 54 native REV15 maps, scan for monotonic axis candidates, or create a manual map from an address.
++5. Define/adjust map title, category, address, geometry, signedness, units and conversion equation in Properties.
++6. Use exact **Parallel** search to find identical copies of the selected raw block.
++7. Select map cells and apply Set, Add Raw, Percent or Multiply edits. Undo/redo is patch-based.
++8. Save named tune versions and compare against Ori or an external BIN.
++9. Verify/correct the validated MM8GMC checksum before export.
+ 
+-## Shared source of truth
++## Files
+ 
+-`shared/mm8gmc_core_v3.json` is authoritative. Run `tools/generate_core.py` after changing it. `tools/verify_generated_sync.py` fails if Classic and Rust generated definitions drift.
++- `classic/classic_app.py` — Expert Desktop GUI.
++- `classic/project_model.py` — version/project/undo model.
++- `classic/map_scanner.py` — structural axis and parallel-block finder.
++- `classic/mm8gmc_core.py` — MM8GMC decoding/checksum/DTC/native-map logic.
++- `shared/mm8gmc_core_v3.json` — shared calibration source of truth.
++- `WINOLS_PLAYLIST_REVIEW.md` — playlist workflow review and implementation mapping.
++- `V1_8_0_RELEASE_NOTES.md` — detailed release notes.
+ 
+-## Verified here
+-
+-- generator idempotence PASS
+-- Classic core 6/6 tests PASS
+-- strict target PASS on both supplied 55236518 images
+-- checksum PASS on both; corruption/repair PASS
+-- DTC exact-record mask/fail-closed PASS
+-- signed voltage tail `-25, -50` PASS
+-- REV15 parity: 0x5032–0x5038 identical; 0x5039 stock 6500 vs modified 6800
+-- Python syntax compile PASS
+-- Rust source/static contract PASS
+-- Rust compile not run: cargo/rustc unavailable in this container
++Structural map/axis candidates are never automatically assigned ECU semantics. Research/protected REV15 maps remain visibly marked and require an expert warning before raw writes.
+diff -ruN '--exclude=__pycache__' '--exclude=SOURCE_MANIFEST.json' /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/V1_8_0_RELEASE_NOTES.md /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/V1_8_0_RELEASE_NOTES.md
+--- /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/V1_8_0_RELEASE_NOTES.md	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/V1_8_0_RELEASE_NOTES.md	2026-10-27 14:45:24.102912428 +0000
+@@ -0,0 +1,65 @@
++# MarelliCal Classic v1.8.0 Release Notes
++
++## Expert Desktop / WinOLS-style workflow pass
++
++This release is a major GUI/workflow update on top of v1.7.2's native 54-map REV15 catalog.
++
++### Project and versions
++- `.mcalproj` project format.
++- Original BIN SHA-256 validation on project reopen.
++- Immutable Ori.
++- Working and named tune versions.
++- Compact contiguous byte-delta storage instead of full duplicate 2 MiB images.
++- Project metadata: project name, vehicle, ECU and notes.
++- Undo/redo patch history.
++
++### Data / hexdump
++- 8, 16 or 32-bit interpretation.
++- signed or unsigned.
++- DEC or HEX.
++- BE or LE display.
++- direct address jump and raw value editing.
++- address bookmarks.
++
++### Raw map discovery
++- new 2D Finder.
++- adjustable row width 4..64 values.
++- page navigation.
++- calibration-region monotonic axis candidate scan.
++- manual map creation from current address or a candidate.
++- exact parallel-block search.
++
++### Map workspace
++- matrix-style map table.
++- engineering or raw display.
++- rectangular Shift-click cell selection.
++- double-click raw cell edit.
++- Set, Add Raw, Percent and Multiply operations.
++- project-local map properties and documentation.
++- transpose display.
++- native 2D graph.
++- native pseudo-3D wireframe.
++- affine conversion display supports forms such as `X*0.1+2` and `X/10-3`.
++
++### Compare
++- compare current version to Ori.
++- optional external compare BIN.
++- map-level changed-cell and changed-byte counts.
++- raw changed-run browser.
++
++### MM8GMC safeguards retained
++- strict 2 MiB HW550 / SW55236518 / 8GMCC232 target recognition.
++- validated checksum algorithm and checksum-aware export prompt.
++- exact-record rear-O2/catalyst DTC mask with mismatch fail-closed behavior.
++- native 54-map REV15 catalog, signedness and evidence/write-policy labels.
++
++### Validation
++- Python compile: PASS.
++- core + project/scanner unit tests: 14/14 PASS.
++- GUI instantiation / real-stock smoke test under virtual X display: PASS.
++- strict target + checksum: PASS on stock and modified supplied BINs.
++- native 54-map decode: PASS.
++- stock/mod map delta remains the expected eight native objects.
++- real calibration-region axis scan: 250 top candidates returned in ~0.1 s in this environment.
++
++This is source-level validated. A packaged Windows EXE has not been produced in this environment.
+diff -ruN '--exclude=__pycache__' '--exclude=SOURCE_MANIFEST.json' /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/WINOLS_FEATURE_PARITY.md /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/WINOLS_FEATURE_PARITY.md
+--- /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/WINOLS_FEATURE_PARITY.md	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/WINOLS_FEATURE_PARITY.md	2026-10-27 14:46:47.116133314 +0000
+@@ -0,0 +1,34 @@
++# WinOLS-style Feature Parity — MarelliCal Classic v1.8.0
++
++| Workflow / feature | v1.8.0 | Notes |
++|---|---|---|
++| Project/object tree | Yes | Versions, categorized maps, candidates, bookmarks |
++| Immutable original | Yes | `Ori` is read-only |
++| Named tune versions | Yes | Compact byte-delta snapshots |
++| Project metadata/comments | Yes | `.mcalproj` |
++| Hex/data view | Yes | 8/16/32-bit |
++| Decimal / hexadecimal | Yes | Toolbar switch |
++| Signed / unsigned | Yes | Toolbar switch |
++| Big / little endian view | Yes | MM8GMC writes still use defined BE map types |
++| Raw 2D map-finding view | Yes | Adjustable row width 4–64; `W`/`Shift+W` while Finder is active |
++| Map table/text view | Yes | Engineering/raw display |
++| 2D map graph | Yes | Built-in Tk canvas |
++| 3D map graph | Yes | Built-in pseudo-3D wireframe |
++| Create manual map | Yes | Address, geometry, type, axes, units/equations |
++| Edit map properties | Yes | Project-local overrides; shared core unchanged |
++| Axis address/factor/offset | Yes | Equation supports common affine forms |
++| Parallel/duplicate map search | Yes | Exact raw-block search |
++| Automatic/potential map search | Partial | Structural monotonic-axis candidates only; no semantic auto-labeling |
++| Compare Ori/current | Yes | Map-level + raw-run changes |
++| External file compare | Yes | Load compare BIN |
++| Undo/redo | Yes | Byte-patch history |
++| Bookmarks | Yes | Address bookmarks in project tree |
++| Bulk cell Set/Add/%/Multiply | Yes | Rectangular Shift-click selection |
++| Transpose map display | Yes | Non-destructive display transpose |
++| XDF import | Yes | Includes REV15 scalar/signed special handling |
++| Native REV15 catalog | Yes | 54 definitions without XDF |
++| MM8GMC checksum | Yes | Verify/correct + export prompt |
++| Exact DTC mask tools | Yes | Project MM8GMC rules; fail closed |
++| DAMOS/A2L import | Not yet | Candidate for later Classic release |
++| Script/plugin ecosystem | Not yet | No attempt to reproduce proprietary EVC infrastructure |
++| Pixel-identical WinOLS skin | No | Deliberately independent branding/icons |
+diff -ruN '--exclude=__pycache__' '--exclude=SOURCE_MANIFEST.json' /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/WINOLS_PLAYLIST_REVIEW.md /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/WINOLS_PLAYLIST_REVIEW.md
+--- /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/WINOLS_PLAYLIST_REVIEW.md	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/WINOLS_PLAYLIST_REVIEW.md	2026-10-27 14:45:24.101963959 +0000
+@@ -0,0 +1,70 @@
++# WinOLS Playlist Review -> MarelliCal Classic v1.8.0
++
++Reference playlist supplied by the project user:
++
++**101: WinOLS Guide - EDC15 Basic Map Finding**
++
++The playlist is primarily a *working-method* tutorial rather than a UI feature catalogue. The transferable value for MarelliCal is the repeated sequence used to identify and document unknown calibration structures.
++
++## Observed workflow patterns
++
++### 1. Project first, then interpretation
++The beginner workflow creates/saves a project before most editing work, and project/vehicle metadata can be retained with the file. MarelliCal v1.8.0 now has `.mcalproj` files, vehicle/ECU/notes fields, SHA-256 binding to the original BIN, immutable Ori and named tune versions.
++
++### 2. Numeric representation is a first-class tool
++The videos deliberately change representation because the same bytes can become understandable or misleading depending on 8/16-bit interpretation, decimal/hex display and scaling. The beginner material specifically favors 16-bit decimal as a useful starting point.
++
++MarelliCal now exposes 8/16/32-bit, signed/unsigned, DEC/HEX and BE/LE controls in the main toolbar.
++
++### 3. Raw 2D shape finding before a map is known
++The tutorials repeatedly inspect the raw binary in 2D, change the effective row width until repeating structures line up, and only then infer map geometry. This is the main reason for the new **2D Finder** view. It renders raw interpreted data in stacked rows and lets the user change width from 4 to 64 values.
++
++### 4. Maps are manually defined and documented
++The playlist demonstrates creating a map from a suspected block, choosing row/column counts, identifying axis starts, setting factors/offsets, then renaming and commenting the map.
++
++MarelliCal now supports manual maps with address, rows, columns, bit width, signedness, units, conversion equation, X-axis address and Y-axis address. Existing map properties can be overridden locally in the project without modifying the authoritative shared MM8GMC schema.
++
++### 5. Axes are investigated independently
++The tutorials find likely axis data, verify RPM/pedal/airflow-like patterns, and warn against confusing an axis with table data. MarelliCal's axis candidate scanner therefore reports only monotonic structural candidates: address, count, range and direction. It never names the physical quantity automatically.
++
++### 6. Map properties/comments matter
++Renaming, descriptions, units and comments are used as the working notebook. MarelliCal's right-side inspector plus project-local Properties dialog provides the same role, while the shared REV15 confidence/evidence labels remain visible.
++
++### 7. Parallel maps are useful evidence
++The playlist searches nearby/parallel maps and uses repeated structure as corroborating evidence. MarelliCal's **Parallel** command searches the full image for exact copies of the selected map block and provides jump-to-address results.
++
++### 8. View switching is constant
++The workflow moves between raw/text, 2D and 3D rather than treating one representation as authoritative. MarelliCal now has dedicated Data/Hexdump, 2D Finder, Map/Text, 2D Map, 3D Map and Differences workspaces.
++
++### 9. Compare before changing conclusions
++The wider vagecumap training set includes comparisons between related ECU files/maps. MarelliCal now shows map-level and raw-run differences against Ori or an external compare BIN, and the project model keeps named tune snapshots.
++
++### 10. Visual pattern recognition is not semantic proof
++The videos repeatedly rely on recognizable shapes but also caution that a tuner should understand why a limiter/map exists before arbitrarily changing it. MarelliCal keeps this distinction explicit: native evidence levels and research warnings are retained, and structural scan results are never promoted to named functions automatically.
++
++## Implemented in v1.8.0
++
++- WinOLS-like dense menu + toolbar + project tree layout.
++- Project metadata and `.mcalproj` files.
++- Ori + named versions using compact byte-delta snapshots.
++- Undo/redo.
++- 8/16/32-bit interpretation.
++- Signed/unsigned, decimal/hex, big/little endian display.
++- Raw 2D Finder with adjustable row width.
++- Hex/data view and address navigation.
++- Map/text matrix with rectangular selection.
++- Set/Add/%/Multiply edit operations.
++- Native 2D and pseudo-3D visualization without external plotting libraries.
++- Editable project-local map properties.
++- Manual map creation.
++- Structural monotonic axis scanner.
++- Exact parallel-map search.
++- Bookmarks.
++- External BIN compare plus Ori compare.
++- Map-level changed-cell counts and raw byte-run differences.
++- Checksum verify/correct and checksum-aware export prompt.
++- Existing strict MM8GMC target/DTC safeguards and native REV15 54-map catalog.
++
++## Deliberately not cloned
++
++MarelliCal does **not** copy WinOLS branding, logos, proprietary icons, source code or proprietary database formats. The interface is an independent implementation of common calibration-editor workflows. EVC-specific licensing, plugin infrastructure and proprietary DAMOS/A2L services are outside this release.
+diff -ruN '--exclude=__pycache__' '--exclude=SOURCE_MANIFEST.json' /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/README.md /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/README.md
+--- /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/README.md	2026-10-27 14:33:24.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/README.md	2026-10-27 14:43:26.048460174 +0000
+@@ -1,20 +1,27 @@
+-# MarelliCal Classic v1.7.2
++# MarelliCal Classic v1.8.0 — Expert Desktop
+ 
+-WinOLS-style expert interface for the MM8GMC HW550 / 55236518 project.
++This release intentionally moves the Classic track toward the **workflow density** of WinOLS while retaining MarelliCal branding and MM8GMC safeguards.
+ 
+-## v1.7.2 change
++## New in v1.8.0
+ 
+-The application now includes the complete 54-map REV15 catalog by default. Loading an XDF is optional.
++- WinOLS-style project/object tree: Versions, Maps, Potential/axis candidates, Bookmarks.
++- `.mcalproj` project files with SHA-256 bound original BIN and compact delta versions.
++- Immutable **Ori** plus named tune versions.
++- Undo/redo patch history.
++- 8/16/32-bit data view; signed/unsigned; DEC/HEX; BE/LE interpretation.
++- Data/Hexdump, **2D Finder**, Map/Text, 2D Map, 3D Map and Differences workspaces.
++- Raw 2D Finder with adjustable row width (4–64 values) for manual pattern alignment/map discovery.
++- Native Tk 2D graph and pseudo-3D wireframe (no plotting dependency required).
++- Rectangular map-cell selection with Set, Add Raw, Percent and Multiply edits.
++- Double-click cell raw editing.
++- Project-local map Properties editor: title, category, address, geometry, type, units, equation and description.
++- Manual map creation from a current address or structural candidate.
++- Exact parallel-map/block finder.
++- Monotonic 16-bit axis candidate scanner across the MM8GMC calibration region.
++- Address bookmarks and jump navigation.
++- Map-level difference browser against Ori or an external compare BIN.
++- Existing strict target detection, MM8GMC checksum, DTC fail-closed rules and native REV15 54-map catalog retained.
+ 
+-The map browser shows:
++Candidate scanning is deliberately **structural only**. MarelliCal does not turn a visual pattern into a named engine function without evidence.
+ 
+-- category and map name
+-- flash address
+-- rows × columns
+-- signed/unsigned element type
+-- `*` when current map bytes differ from Ori
+-- Classic expert edit policy
+-
+-Research/protected maps remain visible but prompt before expert raw editing. This preserves WinOLS-style access while retaining evidence warnings.
+-
+-Run `RUN_CLASSIC_WINDOWS.bat` on Windows with Python 3. Optional matplotlib/numpy enables 2D/3D plots.
++Run `RUN_CLASSIC_WINDOWS.bat` with Python 3. Tkinter is included with standard python.org Windows installers.
+diff -ruN '--exclude=__pycache__' '--exclude=SOURCE_MANIFEST.json' /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/RUN_CLASSIC_WINDOWS.bat /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/RUN_CLASSIC_WINDOWS.bat
+--- /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/RUN_CLASSIC_WINDOWS.bat	2026-10-27 11:55:48.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/RUN_CLASSIC_WINDOWS.bat	2026-10-27 14:40:58.323958379 +0000
+@@ -1,5 +1,7 @@
+ @echo off
++setlocal
+ cd /d "%~dp0"
+-py -3 classic_app.py
+-if errorlevel 1 python classic_app.py
++where py >nul 2>nul && (py -3 classic_app.py & goto :eof)
++where python >nul 2>nul && (python classic_app.py & goto :eof)
++echo Python 3 was not found. Install Python 3 from python.org with Tcl/Tk enabled.
+ pause
+diff -ruN '--exclude=__pycache__' '--exclude=SOURCE_MANIFEST.json' /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/classic_app.py /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/classic_app.py
+--- /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/classic_app.py	2026-10-27 14:31:38.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/classic_app.py	2026-10-27 14:46:14.691400727 +0000
+@@ -2,133 +2,511 @@
+ import tkinter as tk
+ from tkinter import ttk, filedialog, messagebox, simpledialog
+ from pathlib import Path
+-import sys
++from dataclasses import asdict
++import json, math, sys
+ sys.path.insert(0,str(Path(__file__).resolve().parent))
+ from mm8gmc_core import *
++from project_model import ProjectModel
++from map_scanner import find_parallel_blocks, find_axis_candidates
++
++APP_TITLE='MarelliCal Classic v1.8.0 — Expert Desktop'
++
++
++def clamp_raw(v:int,bits:int,signed:bool)->int:
++    lo=-(1<<(bits-1)) if signed else 0
++    hi=(1<<(bits-1))-1 if signed else (1<<bits)-1
++    return max(lo,min(hi,int(v)))
++
++
++def map_to_dict(m:MapDef)->dict:
++    return {'uid':m.uid,'name':m.name,'description':m.description,'category':m.category,'address':m.address,'rows':m.rows,'cols':m.cols,'bits':m.bits,'signed':m.signed,'units':m.units,'equation':m.equation,
++            'x':asdict(m.x),'y':asdict(m.y),'editable_policy':m.editable_policy,'confidence':m.confidence,'source':m.source}
++
++def axis_from_dict(d:dict)->AxisDef:
++    return AxisDef(**{k:d.get(k,v) for k,v in asdict(AxisDef()).items()})
++
++def map_from_dict(d:dict)->MapDef:
++    kw={k:d[k] for k in ('uid','name','description','category','address','rows','cols','bits','signed','units','equation','editable_policy','confidence','source') if k in d}
++    kw['x']=axis_from_dict(d.get('x',{})); kw['y']=axis_from_dict(d.get('y',{})); return MapDef(**kw)
++
++class MapMatrix(ttk.Frame):
++    def __init__(self,parent,on_edit=None):
++        super().__init__(parent); self.on_edit=on_edit; self.canvas=tk.Canvas(self,bg='#fbfbfb',highlightthickness=0); self.xbar=ttk.Scrollbar(self,orient='horizontal',command=self.canvas.xview); self.ybar=ttk.Scrollbar(self,orient='vertical',command=self.canvas.yview); self.canvas.configure(xscrollcommand=self.xbar.set,yscrollcommand=self.ybar.set)
++        self.canvas.grid(row=0,column=0,sticky='nsew'); self.ybar.grid(row=0,column=1,sticky='ns'); self.xbar.grid(row=1,column=0,sticky='ew'); self.rowconfigure(0,weight=1); self.columnconfigure(0,weight=1)
++        self.canvas.bind('<Button-1>',self._click); self.canvas.bind('<Double-1>',self._double); self.canvas.bind('<MouseWheel>',lambda e:self.canvas.yview_scroll(-1 if e.delta>0 else 1,'units'))
++        self.m=None; self.data=None; self.eng=True; self.transpose=False; self.cells=[]; self.selected=set(); self.anchor=None
++    def render(self,data,m,engineering=True,transpose=False):
++        self.data=data; self.m=m; self.eng=engineering; self.transpose=transpose; self.selected.clear(); self.anchor=None; self.canvas.delete('all'); self.cells=[]
++        if data is None or m is None:return
++        vals=read_map(data,m); xraw=read_axis(data,m.x); yraw=read_axis(data,m.y)
++        x=[engineer(v,m.x.equation) if isinstance(v,(int,float)) else v for v in xraw]; y=[engineer(v,m.y.equation) if isinstance(v,(int,float)) else v for v in yraw]
++        dr=m.cols if transpose else m.rows; dc=m.rows if transpose else m.cols
++        cw=84; ch=27; hw=100; hh=32
++        self.canvas.create_rectangle(0,0,hw,hh,fill='#dfe5ea',outline='#aab4bd'); self.canvas.create_text(hw/2,hh/2,text=m.units or 'value',font=('Segoe UI',8,'bold'))
++        for c in range(dc):
++            label=(y[c] if transpose and c<len(y) else x[c] if not transpose and c<len(x) else c)
++            xx=hw+c*cw; self.canvas.create_rectangle(xx,0,xx+cw,hh,fill='#e8edf1',outline='#b8c1c8'); self.canvas.create_text(xx+cw/2,hh/2,text=self._fmt(label),font=('Segoe UI',8))
++        for r in range(dr):
++            label=(x[r] if transpose and r<len(x) else y[r] if not transpose and r<len(y) else r)
++            yy=hh+r*ch; self.canvas.create_rectangle(0,yy,hw,yy+ch,fill='#e8edf1',outline='#b8c1c8'); self.canvas.create_text(hw-5,yy+ch/2,text=self._fmt(label),anchor='e',font=('Segoe UI',8))
++            for c in range(dc):
++                idx=(c*m.cols+r) if transpose else (r*m.cols+c); raw=vals[idx]; v=engineer(raw,m.equation) if engineering else raw
++                xx=hw+c*cw; color='#ffffff' if (r+c)%2==0 else '#f5f7f8'; rid=self.canvas.create_rectangle(xx,yy,xx+cw,yy+ch,fill=color,outline='#d0d5d9',tags=(f'cell_{idx}',)); tid=self.canvas.create_text(xx+cw-5,yy+ch/2,text=self._fmt(v),anchor='e',font=('Consolas',9),tags=(f'cell_{idx}',)); self.cells.append((idx,r,c,rid,tid,xx,yy,xx+cw,yy+ch))
++        self.canvas.configure(scrollregion=(0,0,hw+dc*cw+2,hh+dr*ch+2))
++    def _fmt(self,v):
++        if isinstance(v,float):return f'{v:.4f}'.rstrip('0').rstrip('.')
++        return str(v)
++    def _at(self,e):
++        x=self.canvas.canvasx(e.x); y=self.canvas.canvasy(e.y)
++        for cell in self.cells:
++            if cell[5]<=x<cell[7] and cell[6]<=y<cell[8]:return cell
++        return None
++    def _click(self,e):
++        cell=self._at(e)
++        if not cell:return
++        idx,r,c=cell[:3]
++        if e.state & 0x0001 and self.anchor is not None:
++            ar,ac=self.anchor; self.selected.clear()
++            for cc in self.cells:
++                if min(ar,r)<=cc[1]<=max(ar,r) and min(ac,c)<=cc[2]<=max(ac,c):self.selected.add(cc[0])
++        else:self.selected={idx}; self.anchor=(r,c)
++        self._paint()
++    def _double(self,e):
++        c=self._at(e)
++        if c and self.on_edit:self.on_edit(c[0])
++    def _paint(self):
++        for idx,r,c,rid,tid,*_ in self.cells:self.canvas.itemconfigure(rid,fill='#cfe8ff' if idx in self.selected else ('#ffffff' if (r+c)%2==0 else '#f5f7f8'))
++    def selected_indices(self):return sorted(self.selected)
++
++class PlotCanvas(ttk.Frame):
++    def __init__(self,parent,mode='2d'):
++        super().__init__(parent); self.mode=mode; self.canvas=tk.Canvas(self,bg='white',highlightthickness=0); self.canvas.pack(fill='both',expand=True); self.canvas.bind('<Configure>',lambda e:self.redraw()); self.data=None; self.m=None
++    def set_map(self,data,m):self.data=data; self.m=m; self.redraw()
++    def redraw(self):
++        c=self.canvas; c.delete('all'); w=max(c.winfo_width(),400); h=max(c.winfo_height(),300)
++        if self.data is None or self.m is None:return
++        m=self.m; vals=[float(engineer(v,m.equation)) for v in read_map(self.data,m)]; c.create_text(10,10,text=m.name,anchor='nw',font=('Segoe UI',10,'bold'),fill='#263238')
++        if not vals:return
++        mn=min(vals); mx=max(vals); span=mx-mn or 1.0
++        if self.mode=='2d':
++            left,top,right,bottom=55,38,w-20,h-35; c.create_line(left,bottom,right,bottom,fill='#5c6670'); c.create_line(left,top,left,bottom,fill='#5c6670')
++            rows=max(1,m.rows); cols=max(1,m.cols); palette=['#0067b1','#cc3d3d','#3f8f45','#9455a5','#d27c17','#00838f']
++            for r in range(rows):
++                pts=[]
++                for col in range(cols):
++                    i=r*cols+col
++                    if i>=len(vals):break
++                    x=left+(right-left)*(col/(max(1,cols-1))); y=bottom-(bottom-top)*((vals[i]-mn)/span); pts.extend((x,y))
++                if len(pts)>=4:c.create_line(*pts,fill=palette[r%len(palette)],width=1.4)
++            c.create_text(left-5,top,text=f'{mx:.3g}',anchor='e',font=('Consolas',8)); c.create_text(left-5,bottom,text=f'{mn:.3g}',anchor='e',font=('Consolas',8))
++        else:
++            rows,cols=m.rows,m.cols
++            if rows<2 or cols<2:
++                c.create_text(w/2,h/2,text='3D view requires a 2D map',fill='#777'); return
++            cx=w*.52; base=h*.72; sx=min(26,(w-120)/(cols+rows*.55)); sy=sx*.42; sz=(h*.45)/span
++            def p(r,col,z):return (cx+(col-r*.55)*sx,base-(col+r)*sy*.28-(z-mn)*sz)
++            for r in range(rows):
++                pts=[]
++                for col in range(cols):x,y=p(r,col,vals[r*cols+col]); pts.extend((x,y))
++                c.create_line(*pts,fill='#2f6f9f')
++            for col in range(cols):
++                pts=[]
++                for r in range(rows):x,y=p(r,col,vals[r*cols+col]); pts.extend((x,y))
++                c.create_line(*pts,fill='#7d9db3')
++
++
++class RawFinderCanvas(ttk.Frame):
++    def __init__(self,parent,app):
++        super().__init__(parent); self.app=app; self.canvas=tk.Canvas(self,bg='#ffffff',highlightthickness=0); self.canvas.pack(fill='both',expand=True); self.canvas.bind('<Configure>',lambda e:self.redraw())
++    def redraw(self):
++        c=self.canvas; c.delete('all'); data=self.app.data
++        if data is None:return
++        bits=int(self.app.bits_var.get()); step=bits//8; signed=self.app.signed_var.get(); endian='big' if self.app.endian_var.get()=='BE' else 'little'; width=max(4,int(self.app.finder_width_var.get() or 16)); rows=22
++        a=max(0,min(self.app._current_addr(),len(data)-step)); a-=a%step; total=width*rows; vals=[]
++        for i in range(total):
++            off=a+i*step
++            if off+step>len(data):break
++            vals.append(int.from_bytes(data[off:off+step],endian,signed=signed))
++        if not vals:return
++        mn=min(vals); mx=max(vals); span=mx-mn or 1; W=max(c.winfo_width(),500); H=max(c.winfo_height(),350); left=92; right=W-18; top=22; band=max(18,(H-top-18)/rows)
++        c.create_text(8,5,text=f'Raw 2D Finder • {bits}-bit {"S" if signed else "U"} {endian.upper()} • width {width}',anchor='nw',font=('Segoe UI',9,'bold'),fill='#263238')
++        for r in range(rows):
++            base=top+r*band; segment=vals[r*width:(r+1)*width]
++            if not segment:break
++            addr=a+r*width*step; c.create_text(left-7,base+band/2,text=f'{addr:06X}',anchor='e',font=('Consolas',8),fill='#555'); c.create_line(left,base+band,right,base+band,fill='#e5e8ea')
++            pts=[]
++            for col,v in enumerate(segment):
++                x=left+(right-left)*(col/max(1,width-1)); y=base+band-3-(band-6)*((v-mn)/span); pts.extend((x,y))
++            if len(pts)>=4:c.create_line(*pts,fill='#0067b1',width=1.25)
++        c.create_text(right,5,text=f'page min {mn}  max {mx}',anchor='ne',font=('Consolas',8),fill='#666')
+ 
+ class ClassicApp(tk.Tk):
+     def __init__(self):
+-        super().__init__(); self.title('MarelliCal Classic v1.7.2 — MM8GMC REV15 Expert Workspace'); self.geometry('1420x860'); self.minsize(1050,650)
+-        self.data=None; self.original=None; self.compare=None; self.path=None; self.maps=native_rev15_catalog(); self.map_by_iid={}
+-        self._build_menu(); self._build_ui(); self._populate_maps(); self._set_status('Open a 2 MiB MM8GMC BIN to begin.')
+-    def _build_menu(self):
+-        m=tk.Menu(self); self.config(menu=m); f=tk.Menu(m,tearoff=0); m.add_cascade(label='File',menu=f)
+-        f.add_command(label='Open BIN…',command=self.open_bin); f.add_command(label='Open compare BIN…',command=self.open_compare); f.add_command(label='Load XDF…',command=self.load_xdf_ui); f.add_separator(); f.add_command(label='Export current BIN…',command=self.export_bin); f.add_command(label='Exit',command=self.destroy)
+-        t=tk.Menu(m,tearoff=0); m.add_cascade(label='Tools',menu=t); t.add_command(label='Verify checksum',command=self.verify_checksum); t.add_command(label='Correct checksum',command=self.correct_checksum_ui); t.add_command(label='Mask Rear O2 + Catalyst DTCs',command=self.mask_rear_o2); t.add_command(label='Compare current vs original',command=self.compare_original); t.add_command(label='Reload native REV15 54-map catalog',command=self.reload_native_catalog)
+-    def _build_ui(self):
+-        top=ttk.Frame(self); top.pack(fill='x',padx=6,pady=4)
+-        for txt,cmd in [('Open BIN',self.open_bin),('Load XDF',self.load_xdf_ui),('Verify CK',self.verify_checksum),('Correct CK',self.correct_checksum_ui),('Compare Ori',self.compare_original),('Export',self.export_bin)]: ttk.Button(top,text=txt,command=cmd).pack(side='left',padx=2)
+-        self.target_lbl=ttk.Label(top,text='No BIN'); self.target_lbl.pack(side='right',padx=6)
+-        pan=ttk.Panedwindow(self,orient='horizontal'); pan.pack(fill='both',expand=True,padx=5,pady=3)
+-        left=ttk.Frame(pan,width=330); center=ttk.Frame(pan); right=ttk.Frame(pan,width=300); pan.add(left,weight=1); pan.add(center,weight=4); pan.add(right,weight=1)
+-        ttk.Label(left,text='Project / Maps',font=('TkDefaultFont',10,'bold')).pack(anchor='w',padx=4,pady=3)
+-        self.search_var=tk.StringVar(); e=ttk.Entry(left,textvariable=self.search_var); e.pack(fill='x',padx=4); e.bind('<KeyRelease>',lambda _e:self._populate_maps())
+-        self.tree=ttk.Treeview(left,columns=('addr','geom','type','delta','policy'),show='tree headings'); self.tree.heading('#0',text='Map'); self.tree.heading('addr',text='Address'); self.tree.heading('geom',text='Geometry'); self.tree.heading('type',text='Type'); self.tree.heading('delta',text='Δ'); self.tree.heading('policy',text='Classic policy'); self.tree.column('#0',width=240); self.tree.column('addr',width=85); self.tree.column('geom',width=70); self.tree.column('type',width=55); self.tree.column('delta',width=32,anchor='center'); self.tree.column('policy',width=110); self.tree.pack(fill='both',expand=True,padx=4,pady=4); self.tree.bind('<<TreeviewSelect>>',self.select_map)
++        super().__init__(); self.title(APP_TITLE); self.geometry('1540x940'); self.minsize(1120,700)
++        self.project=None; self.compare=None; self.maps=native_rev15_catalog(); self.native_maps={m.uid:m for m in self.maps}; self.current_map=None; self.tree_kind={}; self.map_iids={}; self.candidates=[]; self.transpose=False
++        self.bits_var=tk.StringVar(value='16'); self.signed_var=tk.BooleanVar(value=False); self.radix_var=tk.StringVar(value='DEC'); self.endian_var=tk.StringVar(value='BE'); self.eng_var=tk.StringVar(value='Engineering'); self.addr_var=tk.StringVar(value='0x1F0000'); self.finder_width_var=tk.StringVar(value='16'); self.version_var=tk.StringVar(value='Working'); self.search_var=tk.StringVar()
++        self._style(); self._menu(); self._ui(); self._bindings(); self._rebuild_tree(); self._status('Open a 2 MiB MM8GMC BIN or a MarelliCal project.')
++    @property
++    def data(self):return self.project.working if self.project else None
++    @property
++    def original(self):return self.project.original if self.project else None
++    def _style(self):
++        st=ttk.Style(self); 
++        try:st.theme_use('vista')
++        except:pass
++        st.configure('Tool.TButton',padding=(6,3)); st.configure('Status.TLabel',relief='sunken',padding=(5,2)); st.configure('Treeview',rowheight=22)
++    def _menu(self):
++        m=tk.Menu(self); self.config(menu=m)
++        f=tk.Menu(m,tearoff=0); m.add_cascade(label='File',menu=f); f.add_command(label='New project from BIN…',accelerator='Ctrl+O',command=self.open_bin); f.add_command(label='Open project…',accelerator='Ctrl+Shift+O',command=self.open_project); f.add_command(label='Open compare BIN…',command=self.open_compare); f.add_command(label='Import XDF…',command=self.load_xdf); f.add_separator(); f.add_command(label='Save project',accelerator='Ctrl+S',command=self.save_project); f.add_command(label='Save project as…',command=lambda:self.save_project(True)); f.add_command(label='Export current BIN…',accelerator='Ctrl+E',command=self.export_bin); f.add_separator(); f.add_command(label='Exit',command=self.destroy)
++        e=tk.Menu(m,tearoff=0); m.add_cascade(label='Edit',menu=e); e.add_command(label='Undo',accelerator='Ctrl+Z',command=self.undo); e.add_command(label='Redo',accelerator='Ctrl+Y',command=self.redo); e.add_separator(); e.add_command(label='Set selected raw…',command=lambda:self.bulk_edit('set')); e.add_command(label='Add raw…',command=lambda:self.bulk_edit('add')); e.add_command(label='Change by percent…',command=lambda:self.bulk_edit('percent')); e.add_command(label='Multiply…',command=lambda:self.bulk_edit('multiply'))
++        v=tk.Menu(m,tearoff=0); m.add_cascade(label='View',menu=v); 
++        for label,idx in [('Data / Hexdump',0),('2D Finder',1),('Map table',2),('2D Map',3),('3D Map',4),('Differences',5)]:v.add_command(label=label,command=lambda i=idx:self.nb.select(i))
++        v.add_separator(); v.add_command(label='Transpose map display',command=self.toggle_transpose)
++        p=tk.Menu(m,tearoff=0); m.add_cascade(label='Project',menu=p); p.add_command(label='Properties…',command=self.project_properties); p.add_command(label='New version…',command=self.new_version); p.add_command(label='Save version snapshot',command=self.save_version); p.add_command(label='Delete current version',command=self.delete_version); p.add_separator(); p.add_command(label='Add bookmark at current address…',command=self.add_bookmark)
++        mp=tk.Menu(m,tearoff=0); m.add_cascade(label='Map',menu=mp); mp.add_command(label='Properties…',command=self.map_properties); mp.add_command(label='Create map at current address…',command=self.create_map); mp.add_command(label='Find parallel maps',command=self.find_parallel); mp.add_command(label='Find monotonic axis candidates',command=self.scan_axes); mp.add_command(label='Transpose display',command=self.toggle_transpose)
++        t=tk.Menu(m,tearoff=0); m.add_cascade(label='Tools',menu=t); t.add_command(label='Verify checksum',command=self.verify_checksum); t.add_command(label='Correct checksum',command=self.correct_checksum); t.add_command(label='Mask Rear O2 + Catalyst DTCs',command=self.mask_dtc); t.add_separator(); t.add_command(label='Compare current vs Ori',command=self.refresh_differences); t.add_command(label='Reload native REV15 54-map catalog',command=self.reload_native)
++        h=tk.Menu(m,tearoff=0); m.add_cascade(label='Help',menu=h); h.add_command(label='Expert Desktop workflow',command=self.show_workflow); h.add_command(label='About',command=lambda:messagebox.showinfo('About',APP_TITLE+'\nMM8GMC native REV15 / 54-map workspace'))
++    def _toolbar_button(self,parent,text,cmd):ttk.Button(parent,text=text,style='Tool.TButton',command=cmd).pack(side='left',padx=1)
++    def _ui(self):
++        tb=ttk.Frame(self,padding=(4,3)); tb.pack(fill='x');
++        for txt,cmd in [('Open',self.open_bin),('Project',self.open_project),('Save',self.save_project),('Export',self.export_bin),('Undo',self.undo),('Redo',self.redo)]:self._toolbar_button(tb,txt,cmd)
++        ttk.Separator(tb,orient='vertical').pack(side='left',fill='y',padx=5)
++        for txt,i in [('Hex',0),('Finder',1),('Text',2),('2D',3),('3D',4),('Diff',5)]:self._toolbar_button(tb,txt,lambda j=i:self.nb.select(j))
++        ttk.Separator(tb,orient='vertical').pack(side='left',fill='y',padx=5)
++        ttk.Label(tb,text='Data').pack(side='left'); cb=ttk.Combobox(tb,textvariable=self.bits_var,values=('8','16','32'),width=4,state='readonly'); cb.pack(side='left'); cb.bind('<<ComboboxSelected>>',lambda e:self.refresh_data_view())
++        ttk.Checkbutton(tb,text='Signed',variable=self.signed_var,command=self.refresh_data_view).pack(side='left')
++        for var,vals,w in [(self.radix_var,('DEC','HEX'),5),(self.endian_var,('BE','LE'),4)]:
++            c=ttk.Combobox(tb,textvariable=var,values=vals,width=w,state='readonly'); c.pack(side='left'); c.bind('<<ComboboxSelected>>',lambda e:self.refresh_data_view())
++        ttk.Label(tb,text='Address').pack(side='left',padx=(8,2)); ttk.Entry(tb,textvariable=self.addr_var,width=12).pack(side='left'); self._toolbar_button(tb,'Go',self.goto_address)
++        ttk.Label(tb,text='Version').pack(side='left',padx=(10,2)); self.version_combo=ttk.Combobox(tb,textvariable=self.version_var,width=15,state='readonly'); self.version_combo.pack(side='left'); self.version_combo.bind('<<ComboboxSelected>>',self.switch_version)
++        self.target_lbl=ttk.Label(tb,text='No BIN'); self.target_lbl.pack(side='right',padx=6)
++
++        main=ttk.Panedwindow(self,orient='horizontal'); main.pack(fill='both',expand=True,padx=3,pady=2); left=ttk.Frame(main,width=360); center=ttk.Frame(main); right=ttk.Frame(main,width=315); main.add(left,weight=1); main.add(center,weight=5); main.add(right,weight=1)
++        ttk.Label(left,text='Project',font=('Segoe UI',10,'bold')).pack(anchor='w',padx=5,pady=(5,2)); search=ttk.Entry(left,textvariable=self.search_var); search.pack(fill='x',padx=5); search.bind('<KeyRelease>',lambda e:self._rebuild_tree())
++        self.tree=ttk.Treeview(left,columns=('addr','size','delta'),show='tree headings'); self.tree.heading('#0',text='Object'); self.tree.heading('addr',text='Address'); self.tree.heading('size',text='Size'); self.tree.heading('delta',text='Δ'); self.tree.column('#0',width=235); self.tree.column('addr',width=82); self.tree.column('size',width=58); self.tree.column('delta',width=28,anchor='center'); self.tree.pack(fill='both',expand=True,padx=5,pady=4); self.tree.bind('<<TreeviewSelect>>',self.tree_select); self.tree.bind('<Double-1>',self.tree_double); self.tree.bind('<Button-3>',self.tree_context)
++
+         self.nb=ttk.Notebook(center); self.nb.pack(fill='both',expand=True)
+-        self.hex_tab=ttk.Frame(self.nb); self.map_tab=ttk.Frame(self.nb); self.compare_tab=ttk.Frame(self.nb); self.nb.add(self.hex_tab,text='Hex/Data'); self.nb.add(self.map_tab,text='Map/Table'); self.nb.add(self.compare_tab,text='Compare')
+-        hbar=ttk.Frame(self.hex_tab); hbar.pack(fill='x'); ttk.Label(hbar,text='Address:').pack(side='left'); self.addr=tk.StringVar(value='0x1F0000'); ttk.Entry(hbar,textvariable=self.addr,width=14).pack(side='left'); ttk.Button(hbar,text='Go',command=self.refresh_hex).pack(side='left')
+-        self.hex_text=tk.Text(self.hex_tab,font=('Courier New',10),wrap='none'); self.hex_text.pack(fill='both',expand=True)
+-        mapbar=ttk.Frame(self.map_tab); mapbar.pack(fill='x'); ttk.Button(mapbar,text='Edit raw cell',command=self.edit_cell).pack(side='left',padx=2); ttk.Button(mapbar,text='2D plot',command=lambda:self.plot_current(False)).pack(side='left'); ttk.Button(mapbar,text='3D plot',command=lambda:self.plot_current(True)).pack(side='left')
+-        self.map_table=ttk.Treeview(self.map_tab,show='headings'); self.map_table.pack(fill='both',expand=True)
+-        self.compare_text=tk.Text(self.compare_tab,font=('Courier New',10),wrap='none'); self.compare_text.pack(fill='both',expand=True)
+-        ttk.Label(right,text='Properties',font=('TkDefaultFont',10,'bold')).pack(anchor='w',padx=4,pady=3); self.props=tk.Text(right,width=42,wrap='word'); self.props.pack(fill='both',expand=True,padx=4,pady=4)
+-        self.status=tk.StringVar(); ttk.Label(self,textvariable=self.status,relief='sunken',anchor='w').pack(fill='x',side='bottom')
+-    def _set_status(self,s): self.status.set(s)
++        self.data_tab=ttk.Frame(self.nb); self.finder_tab=ttk.Frame(self.nb); self.map_tab=ttk.Frame(self.nb); self.plot2_tab=ttk.Frame(self.nb); self.plot3_tab=ttk.Frame(self.nb); self.diff_tab=ttk.Frame(self.nb)
++        for frame,title in [(self.data_tab,'Data / Hexdump'),(self.finder_tab,'2D Finder'),(self.map_tab,'Map / Text'),(self.plot2_tab,'2D Map'),(self.plot3_tab,'3D Map'),(self.diff_tab,'Differences')]:self.nb.add(frame,text=title)
++        dbar=ttk.Frame(self.data_tab); dbar.pack(fill='x'); ttk.Button(dbar,text='Edit value @ address',command=self.edit_data_value).pack(side='left',padx=2,pady=2); ttk.Button(dbar,text='Bookmark',command=self.add_bookmark).pack(side='left'); ttk.Button(dbar,text='Create map here',command=self.create_map).pack(side='left'); ttk.Button(dbar,text='Scan axes',command=self.scan_axes).pack(side='left')
++        self.data_text=tk.Text(self.data_tab,font=('Consolas',10),wrap='none',undo=False); dx=ttk.Scrollbar(self.data_tab,orient='horizontal',command=self.data_text.xview); dy=ttk.Scrollbar(self.data_tab,orient='vertical',command=self.data_text.yview); self.data_text.configure(xscrollcommand=dx.set,yscrollcommand=dy.set); self.data_text.pack(fill='both',expand=True); dx.pack(fill='x');
++        fbar=ttk.Frame(self.finder_tab); fbar.pack(fill='x'); ttk.Label(fbar,text='Row width').pack(side='left',padx=(4,2)); fw=ttk.Spinbox(fbar,from_=4,to=64,textvariable=self.finder_width_var,width=5,command=lambda:self.raw_finder.redraw()); fw.pack(side='left'); fw.bind('<Return>',lambda e:self.raw_finder.redraw()); ttk.Button(fbar,text='Width −',command=lambda:self.change_finder_width(-1)).pack(side='left',padx=2); ttk.Button(fbar,text='Width +',command=lambda:self.change_finder_width(1)).pack(side='left'); ttk.Button(fbar,text='← Page',command=lambda:self.move_finder_page(-1)).pack(side='left',padx=(10,2)); ttk.Button(fbar,text='Page →',command=lambda:self.move_finder_page(1)).pack(side='left'); ttk.Button(fbar,text='Create map here',command=self.create_map).pack(side='left',padx=(10,2)); self.raw_finder=RawFinderCanvas(self.finder_tab,self); self.raw_finder.pack(fill='both',expand=True)
++        mbar=ttk.Frame(self.map_tab); mbar.pack(fill='x');
++        for txt,cmd in [('Set',lambda:self.bulk_edit('set')),('+Raw',lambda:self.bulk_edit('add')),('%',lambda:self.bulk_edit('percent')),('×',lambda:self.bulk_edit('multiply')),('Properties',self.map_properties),('Parallel',self.find_parallel),('Transpose',self.toggle_transpose)]:ttk.Button(mbar,text=txt,command=cmd).pack(side='left',padx=1,pady=2)
++        ttk.Label(mbar,text='Display').pack(side='left',padx=(10,2)); eng=ttk.Combobox(mbar,textvariable=self.eng_var,values=('Engineering','Raw'),state='readonly',width=12); eng.pack(side='left'); eng.bind('<<ComboboxSelected>>',lambda e:self.refresh_map())
++        self.matrix=MapMatrix(self.map_tab,on_edit=self.edit_map_cell); self.matrix.pack(fill='both',expand=True)
++        self.plot2=PlotCanvas(self.plot2_tab,'2d'); self.plot2.pack(fill='both',expand=True); self.plot3=PlotCanvas(self.plot3_tab,'3d'); self.plot3.pack(fill='both',expand=True)
++        self.diff_tree=ttk.Treeview(self.diff_tab,columns=('cells','bytes','address'),show='tree headings'); self.diff_tree.heading('#0',text='Map / raw range'); self.diff_tree.heading('cells',text='Changed cells'); self.diff_tree.heading('bytes',text='Changed bytes'); self.diff_tree.heading('address',text='Address'); self.diff_tree.column('#0',width=520); self.diff_tree.pack(fill='both',expand=True); self.diff_tree.bind('<Double-1>',self.diff_double)
++
++        ttk.Label(right,text='Properties / Inspector',font=('Segoe UI',10,'bold')).pack(anchor='w',padx=5,pady=(5,2)); self.props=tk.Text(right,width=44,wrap='word',font=('Segoe UI',9)); self.props.pack(fill='both',expand=True,padx=5,pady=4)
++        self.status_var=tk.StringVar(); self.addr_status=tk.StringVar(value='Addr —'); self.sel_status=tk.StringVar(value='Selection —'); sb=ttk.Frame(self); sb.pack(fill='x',side='bottom'); ttk.Label(sb,textvariable=self.status_var,style='Status.TLabel',anchor='w').pack(side='left',fill='x',expand=True); ttk.Label(sb,textvariable=self.addr_status,style='Status.TLabel').pack(side='left'); ttk.Label(sb,textvariable=self.sel_status,style='Status.TLabel').pack(side='left')
++    def _bindings(self):
++        self.bind('<Control-o>',lambda e:self.open_bin()); self.bind('<Control-O>',lambda e:self.open_project()); self.bind('<Control-s>',lambda e:self.save_project()); self.bind('<Control-e>',lambda e:self.export_bin()); self.bind('<Control-z>',lambda e:self.undo()); self.bind('<Control-y>',lambda e:self.redo()); self.bind('<F5>',lambda e:self.refresh_all()); self.bind('<KeyPress-w>',lambda e:self._finder_key_width(1)); self.bind('<KeyPress-W>',lambda e:self._finder_key_width(-1))
++    def _status(self,s):self.status_var.set(s)
++    def _current_addr(self):
++        try:return int(self.addr_var.get(),0)
++        except:return 0
++    def _update_target(self):
++        if not self.project:self.target_lbl.config(text='No BIN'); return
++        ok=strict_target(self.data); ck=checksum_status(self.data)[0]; self.target_lbl.config(text=f'{"MM8GMC MATCH" if ok else "TARGET MISMATCH"} | CK {"OK" if ck else "BAD"} | {self.project.current_version}')
++    def _version_values(self):return ['Ori']+list(self.project.versions.keys()) if self.project else ['Working']
++    def _update_version_combo(self):
++        vals=self._version_values(); self.version_combo['values']=vals; self.version_var.set(self.project.current_version if self.project else 'Working')
+     def open_bin(self):
+-        p=filedialog.askopenfilename(filetypes=[('BIN files','*.bin *.Bin'),('All files','*.*')]);
++        p=filedialog.askopenfilename(filetypes=[('BIN/ROM','*.bin *.Bin *.rom'),('All files','*.*')]);
+         if not p:return
+-        b=Path(p).read_bytes(); self.data=bytearray(b); self.original=bytes(b); self.path=Path(p); self._refresh_target(); self.refresh_hex(); self._populate_maps(); self._set_status(f'Loaded {self.path.name} ({len(b):,} bytes) | native REV15 maps={len(self.maps)}')
++        b=Path(p).read_bytes(); self.project=ProjectModel(b,source_path=Path(p),name=Path(p).stem); self.maps=native_rev15_catalog(); self.compare=None; self.candidates=[]; self.current_map=None; self._apply_project_customizations(); self._update_version_combo(); self.addr_var.set('0x1F0000'); self.refresh_all(); self._status(f'Project created from {Path(p).name} • native maps {len(self.maps)}')
++    def open_project(self):
++        p=filedialog.askopenfilename(filetypes=[('MarelliCal project','*.mcalproj'),('JSON','*.json'),('All','*.*')]);
++        if not p:return
++        try:self.project=ProjectModel.load(Path(p))
++        except FileNotFoundError:
++            src=filedialog.askopenfilename(title='Locate the original BIN for this project',filetypes=[('BIN','*.bin *.Bin'),('All','*.*')]);
++            if not src:return
++            try:self.project=ProjectModel.load(Path(p),Path(src))
++            except Exception as e:messagebox.showerror('Project',str(e));return
++        except Exception as e:messagebox.showerror('Project',str(e));return
++        self.maps=native_rev15_catalog(); self._apply_project_customizations(); self._update_version_combo(); self.refresh_all(); self._status(f'Opened project {Path(p).name}')
++    def _apply_project_customizations(self):
++        if not self.project:return
++        for d in self.project.custom_maps:
++            try:self.maps.append(map_from_dict(d))
++            except:pass
++        by={m.uid:m for m in self.maps}
++        for uid,o in self.project.property_overrides.items():
++            m=by.get(uid)
++            if not m:continue
++            for k,v in o.items():
++                if k in ('x','y') and isinstance(v,dict): setattr(m,k,axis_from_dict(v))
++                elif hasattr(m,k):setattr(m,k,v)
++    def save_project(self,as_new=False):
++        if not self.project:return
++        p=self.project.project_path
++        if as_new or not p:
++            fn=filedialog.asksaveasfilename(defaultextension='.mcalproj',filetypes=[('MarelliCal project','*.mcalproj')],initialfile=self.project.name+'.mcalproj');
++            if not fn:return
++            p=Path(fn)
++        try:self.project.save(p); self._status(f'Project saved: {p.name}')
++        except Exception as e:messagebox.showerror('Save project',str(e))
++    def export_bin(self):
++        if not self.project:return
++        out=bytes(self.data)
++        if strict_target(out) and not checksum_status(out)[0]:
++            ans=messagebox.askyesnocancel('Checksum before export', 'The current MM8GMC checksum is invalid.\n\nYes = correct checksum in the working version before export\nNo = export unchanged (expert/raw)\nCancel = stop export')
++            if ans is None:return
++            if ans:
++                try:
++                    corrected=correct_checksum(out); self.project.replace_working('Correct checksum before export',corrected); out=bytes(self.data); self.refresh_all()
++                except Exception as e:messagebox.showerror('Checksum',str(e));return
++        fn=filedialog.asksaveasfilename(defaultextension='.bin',filetypes=[('BIN','*.bin'),('All','*.*')],initialfile=f'{self.project.name}_{self.project.current_version}.bin');
++        if fn:Path(fn).write_bytes(out); self._status(f'Exported {Path(fn).name}')
+     def open_compare(self):
+-        p=filedialog.askopenfilename(filetypes=[('BIN files','*.bin *.Bin'),('All files','*.*')]);
+-        if p:self.compare=Path(p).read_bytes(); self.compare_original(self.compare)
+-    def load_xdf_ui(self):
+-        p=filedialog.askopenfilename(filetypes=[('XDF definitions','*.xdf'),('XML','*.xml'),('All','*.*')]);
++        p=filedialog.askopenfilename(filetypes=[('BIN','*.bin *.Bin'),('All','*.*')]);
++        if p:self.compare=Path(p).read_bytes(); self.refresh_differences(); self.nb.select(self.diff_tab); self._status(f'Compare file: {Path(p).name}')
++    def load_xdf(self):
++        p=filedialog.askopenfilename(filetypes=[('XDF','*.xdf'),('XML','*.xml'),('All','*.*')]);
+         if not p:return
+-        try:self.maps=load_xdf(p); self._populate_maps(); self._set_status(f'Loaded XDF {Path(p).name}: {len(self.maps)} maps')
+-        except Exception as e:messagebox.showerror('XDF error',str(e))
+-    def reload_native_catalog(self):
+-        self.maps=native_rev15_catalog(); self._populate_maps(); self._set_status(f'Native REV15 catalog loaded: {len(self.maps)} maps')
+-    def _refresh_target(self):
+-        if self.data is None:return
+-        match=strict_target(self.data); ok,stored,comp,exp=checksum_status(self.data); self.target_lbl.config(text=f'{"MM8GMC MATCH" if match else "TARGET MISMATCH"} | CK {"OK" if ok else "BAD"}')
+-    def _populate_maps(self):
+-        self.tree.delete(*self.tree.get_children()); self.map_by_iid={}; q=self.search_var.get().lower() if hasattr(self,'search_var') else ''
+-        cats={}
+-        for i,m in enumerate(self.maps):
+-            if q and q not in m.name.lower() and q not in m.uid.lower() and q not in m.category.lower():continue
+-            if m.category not in cats:cats[m.category]=self.tree.insert('', 'end', text=m.category, open=True)
++        try:self.maps=load_xdf(p); self._rebuild_tree(); self._status(f'Loaded XDF {Path(p).name}: {len(self.maps)} maps')
++        except Exception as e:messagebox.showerror('XDF',str(e))
++    def reload_native(self):self.maps=native_rev15_catalog(); self._apply_project_customizations(); self._rebuild_tree(); self._status(f'Native REV15 catalog: {len(self.maps)} maps')
++    def refresh_all(self):self._update_target(); self._rebuild_tree(); self.refresh_data_view(); self.refresh_map(); self.refresh_differences()
++    def _rebuild_tree(self):
++        self.tree.delete(*self.tree.get_children()); self.tree_kind={}; self.map_iids={}; q=self.search_var.get().strip().lower()
++        root=self.tree.insert('', 'end', text=self.project.name if self.project else 'No project',open=True); self.tree_kind[root]=('project',None)
++        versions=self.tree.insert(root,'end',text='Versions',open=True); self.tree_kind[versions]=('folder',None)
++        if self.project:
++            for name in self._version_values():
++                mark='● ' if name==self.project.current_version else ''; iid=self.tree.insert(versions,'end',text=mark+name); self.tree_kind[iid]=('version',name)
++        mapsroot=self.tree.insert(root,'end',text=f'Maps ({len(self.maps)})',open=True); self.tree_kind[mapsroot]=('folder',None); cats={}
++        for m in self.maps:
++            if q and q not in (m.uid+' '+m.name+' '+m.category+' '+m.units).lower():continue
++            if m.category not in cats:cats[m.category]=self.tree.insert(mapsroot,'end',text=m.category,open=True); self.tree_kind[cats[m.category]]=('folder',None)
+             delta=''
+-            if self.data is not None and self.original is not None:
+-                a=bytes(self.data[m.address:m.address+m.byte_len]); b=bytes(self.original[m.address:m.address+m.byte_len]); delta='*' if a!=b else ''
+-            iid=self.tree.insert(cats[m.category],'end',text=f'{m.uid} {m.name}',values=(f'0x{m.address:X}',f'{m.rows}x{m.cols}',f'{"S" if m.signed else "U"}{m.bits}',delta,m.editable_policy)); self.map_by_iid[iid]=m
+-    def select_map(self,_e=None):
+-        sel=self.tree.selection();
+-        if not sel or sel[0] not in self.map_by_iid:return
+-        m=self.map_by_iid[sel[0]]; self.current_map=m; self._show_map(m); self.nb.select(self.map_tab)
+-    def _show_map(self,m):
+-        self.props.delete('1.0','end'); self.props.insert('end',f'{m.uid}  {m.name}\n\nCategory: {m.category}\nAddress: 0x{m.address:X}\nGeometry: {m.rows} x {m.cols}\nType: {"S" if m.signed else "U"}{m.bits} BE\nUnits: {m.units}\nEquation: {m.equation}\nPolicy: {m.editable_policy}\nConfidence: {m.confidence}\nSource: {m.source}\n\n{m.description}')
+-        self.map_table.delete(*self.map_table.get_children()); cols=('row','col','axis','raw','eng'); self.map_table['columns']=cols
+-        for c,w in [('row',55),('col',55),('axis',100),('raw',110),('eng',140)]:self.map_table.heading(c,text=c.upper()); self.map_table.column(c,width=w,anchor='e')
+-        if self.data is None:return
+-        vals=read_map(self.data,m); axis=read_axis(self.data,m.x)
+-        for i,v in enumerate(vals):
+-            r=i//m.cols; c=i%m.cols; av=axis[c] if c<len(axis) else c; self.map_table.insert('','end',iid=f'cell_{i}',values=(r,c,av,v,engineer(v,m.equation)))
+-    def edit_cell(self):
+-        if self.data is None or not hasattr(self,'current_map'):return
+-        sel=self.map_table.selection();
+-        if not sel:return
+-        i=int(sel[0].split('_')[1]); m=self.current_map; old=read_map(self.data,m)[i]
+-        if 'warn' in m.editable_policy and not messagebox.askyesno('Research / protected definition','This object is marked research/protected by the shared MM8GMC core. Classic expert raw override anyway?'):return
+-        v=simpledialog.askinteger('Raw edit',f'{m.name}\ncell {i}\nold raw={old}\nEnter new raw integer:');
++            if self.project and m.address+m.byte_len<=len(self.data):delta='*' if self.data[m.address:m.address+m.byte_len]!=self.original[m.address:m.address+m.byte_len] else ''
++            iid=self.tree.insert(cats[m.category],'end',text=f'{m.uid}  {m.name}',values=(f'0x{m.address:X}',f'{m.rows}×{m.cols}',delta)); self.tree_kind[iid]=('map',m); self.map_iids[m.uid]=iid
++        candroot=self.tree.insert(root,'end',text=f'Potential / Axis candidates ({len(self.candidates)})',open=False); self.tree_kind[candroot]=('folder',None)
++        for x in self.candidates[:250]:
++            iid=self.tree.insert(candroot,'end',text=f'Axis {x.direction} • {x.count} words • {x.minimum}..{x.maximum}',values=(f'0x{x.address:X}',f'{x.count}×1','')); self.tree_kind[iid]=('candidate',x)
++        bmroot=self.tree.insert(root,'end',text=f'Bookmarks ({len(self.project.bookmarks) if self.project else 0})',open=False); self.tree_kind[bmroot]=('folder',None)
++        if self.project:
++            for name,a in self.project.bookmarks.items():
++                iid=self.tree.insert(bmroot,'end',text=name,values=(f'0x{a:X}','','')); self.tree_kind[iid]=('bookmark',(name,a))
++    def tree_select(self,e=None):
++        s=self.tree.selection();
++        if not s:return
++        kind,obj=self.tree_kind.get(s[0],(None,None))
++        if kind=='map':self.show_map(obj)
++        elif kind=='candidate':self._inspect_candidate(obj)
++        elif kind=='bookmark':self.props.delete('1.0','end'); self.props.insert('end',f'Bookmark\n{obj[0]}\n0x{obj[1]:X}')
++        elif kind=='version':self.props.delete('1.0','end'); self.props.insert('end',f'Version: {obj}\nDouble-click to switch.')
++    def tree_double(self,e=None):
++        s=self.tree.selection();
++        if not s:return
++        kind,obj=self.tree_kind.get(s[0],(None,None))
++        if kind=='map':self.show_map(obj);self.nb.select(self.map_tab)
++        elif kind=='version':self.version_var.set(obj);self.switch_version()
++        elif kind=='candidate':self.goto(obj.address)
++        elif kind=='bookmark':self.goto(obj[1])
++    def tree_context(self,e):
++        iid=self.tree.identify_row(e.y); 
++        if not iid:return
++        self.tree.selection_set(iid); kind,obj=self.tree_kind.get(iid,(None,None)); menu=tk.Menu(self,tearoff=0)
++        if kind=='map':menu.add_command(label='Open map',command=lambda:self.show_map(obj)); menu.add_command(label='Properties…',command=self.map_properties); menu.add_command(label='Find parallel maps',command=self.find_parallel); menu.add_command(label='Bookmark map address',command=lambda:self.add_bookmark(obj.address,obj.name))
++        elif kind=='candidate':menu.add_command(label='Go to address',command=lambda:self.goto(obj.address)); menu.add_command(label='Create map here…',command=lambda:self.create_map(obj.address,obj.count,1))
++        elif kind=='bookmark':menu.add_command(label='Go to address',command=lambda:self.goto(obj[1])); menu.add_command(label='Delete bookmark',command=lambda:self.delete_bookmark(obj[0]))
++        if menu.index('end') is not None:menu.tk_popup(e.x_root,e.y_root)
++    def show_map(self,m):
++        self.current_map=m; self.addr_var.set(f'0x{m.address:X}'); self._inspect_map(m); self.refresh_map(); self.refresh_data_view(); self.plot2.set_map(self.data,m); self.plot3.set_map(self.data,m); self.addr_status.set(f'Addr 0x{m.address:X}'); self.nb.select(self.map_tab)
++    def _inspect_map(self,m):
++        self.props.delete('1.0','end'); self.props.insert('end',f'{m.uid}  {m.name}\n\nCategory: {m.category}\nAddress: 0x{m.address:X}\nGeometry: {m.rows} × {m.cols}\nType: {"S" if m.signed else "U"}{m.bits} BE\nUnits: {m.units}\nEquation: {m.equation}\nPolicy: {m.editable_policy}\nConfidence: {m.confidence}\nSource: {m.source}\n\nX axis: {m.x.units} @ {"labels" if m.x.address is None else hex(m.x.address)}\nY axis: {m.y.units} @ {"labels" if m.y.address is None else hex(m.y.address)}\n\n{m.description}')
++    def _inspect_candidate(self,x):self.props.delete('1.0','end'); self.props.insert('end',f'Monotonic axis candidate\n\nAddress: 0x{x.address:X}\nCount: {x.count}\nDirection: {x.direction}\nRange: {x.minimum} .. {x.maximum}\nScore: {x.score:.2f}\n\nCandidate detection is structural only; it does not assign ECU semantics.')
++    def refresh_map(self):
++        if not self.project or not self.current_map:return
++        self.matrix.render(self.data,self.current_map,self.eng_var.get()=='Engineering',self.transpose); self.plot2.set_map(self.data,self.current_map); self.plot3.set_map(self.data,self.current_map)
++    def goto(self,a):self.addr_var.set(f'0x{int(a):X}');self.refresh_data_view();self.nb.select(self.data_tab)
++    def goto_address(self):self.goto(self._current_addr())
++    def refresh_data_view(self):
++        if not self.project:return
++        data=self.data; bits=int(self.bits_var.get()); step=bits//8; signed=self.signed_var.get(); endian='big' if self.endian_var.get()=='BE' else 'little'; radix=self.radix_var.get(); a=max(0,min(self._current_addr(),len(data)-1)); a-=a%step; rows=48; per=16//step; start=a-(a%(per*step)); lines=[]
++        for r in range(rows):
++            off=start+r*per*step
++            if off>=len(data):break
++            vals=[]
++            for i in range(per):
++                p=off+i*step
++                if p+step>len(data):break
++                v=int.from_bytes(data[p:p+step],endian,signed=signed)
++                if radix=='HEX':
++                    mask=(1<<bits)-1; vals.append(f'{v&mask:0{bits//4}X}')
++                else: vals.append(f'{v:>{11 if bits==32 else 7}}')
++            ascii_txt=''.join(chr(x) if 32<=x<127 else '.' for x in data[off:min(off+16,len(data))])
++            lines.append(f'{off:08X}  '+' '.join(vals).ljust(70)+f' |{ascii_txt}|')
++        self.data_text.delete('1.0','end'); self.data_text.insert('end','\n'.join(lines)); self.addr_status.set(f'Addr 0x{a:X} • {bits}-bit {"S" if signed else "U"} {endian.upper()} {radix}')
++        if hasattr(self,'raw_finder'): self.raw_finder.redraw()
++    def _finder_key_width(self,delta):
++        if hasattr(self,'nb') and self.nb.select()==str(self.finder_tab): self.change_finder_width(delta)
++    def change_finder_width(self,delta):
++        try:w=int(self.finder_width_var.get())
++        except:w=16
++        self.finder_width_var.set(str(max(4,min(64,w+delta)))); self.raw_finder.redraw()
++    def move_finder_page(self,direction):
++        bits=int(self.bits_var.get()); step=bits//8
++        try:w=int(self.finder_width_var.get())
++        except:w=16
++        self.goto(max(0,self._current_addr()+direction*w*22*step)); self.nb.select(self.finder_tab)
++    def edit_data_value(self):
++        if not self.project:return
++        bits=int(self.bits_var.get()); step=bits//8; a=self._current_addr(); signed=self.signed_var.get(); endian='big' if self.endian_var.get()=='BE' else 'little'
++        if a+step>len(self.data):return
++        old=int.from_bytes(self.data[a:a+step],endian,signed=signed); v=simpledialog.askinteger('Edit data value',f'Address 0x{a:X}\n{bits}-bit {"signed" if signed else "unsigned"} {endian}\nOld: {old}\nNew raw integer:')
+         if v is None:return
+-        try:write_scalar(self.data,m.address+i*(m.bits//8),m.bits,m.signed,v); self._show_map(m); self._refresh_target(); self._set_status(f'Edited {m.uid} cell {i}: {old} -> {v}; checksum likely requires correction')
+-        except Exception as e:messagebox.showerror('Edit error',str(e))
+-    def refresh_hex(self):
+-        if self.data is None:return
+-        try:o=int(self.addr.get(),0)
+-        except:o=0
+-        o=max(0,min(o,len(self.data)-1)); start=o-(o%16); end=min(len(self.data),start+16*48); lines=[]
+-        for a in range(start,end,16):
+-            row=self.data[a:a+16]; lines.append(f'{a:08X}  '+' '.join(f'{x:02X}' for x in row).ljust(47)+'  '+''.join(chr(x) if 32<=x<127 else '.' for x in row))
+-        self.hex_text.delete('1.0','end'); self.hex_text.insert('end','\n'.join(lines))
++        v=clamp_raw(v,bits,signed); raw=int(v).to_bytes(step,endian,signed=signed); self.project.patch_bytes(f'Edit data 0x{a:X}',[(a+i,b) for i,b in enumerate(raw)]); self.after_edit()
++    def edit_map_cell(self,index):
++        if not self.project or not self.current_map:return
++        m=self.current_map; old=read_map(self.data,m)[index]
++        if 'warn' in m.editable_policy and not messagebox.askyesno('Research / protected map','This definition carries an evidence warning. Continue with expert raw edit?'):return
++        v=simpledialog.askinteger('Edit map cell',f'{m.name}\nCell {index}\nOld raw: {old}\nEngineering: {engineer(old,m.equation)}\nNew raw integer:')
++        if v is None:return
++        self.apply_map_values({index:clamp_raw(v,m.bits,m.signed)},f'{m.uid} cell {index}')
++    def apply_map_values(self,values:dict[int,int],label:str):
++        m=self.current_map; step=m.bits//8; writes=[]
++        for i,v in values.items():
++            raw=int(v).to_bytes(step,'big',signed=m.signed); a=m.address+i*step; writes.extend((a+j,b) for j,b in enumerate(raw))
++        self.project.patch_bytes(label,writes); self.after_edit()
++    def bulk_edit(self,mode):
++        if not self.project or not self.current_map:return
++        idx=self.matrix.selected_indices()
++        if not idx:messagebox.showinfo('Map edit','Select one or more cells first. Shift-click extends a rectangular selection.');return
++        prompt={'set':'Set selected cells to raw value:','add':'Add raw amount:','percent':'Change selected cells by percent:','multiply':'Multiply selected cells by:'}[mode]
++        val=simpledialog.askfloat('Map edit',prompt)
++        if val is None:return
++        m=self.current_map; cur=read_map(self.data,m); out={}
++        for i in idx:
++            old=cur[i]
++            new=val if mode=='set' else old+val if mode=='add' else old*(1+val/100) if mode=='percent' else old*val
++            out[i]=clamp_raw(round(new),m.bits,m.signed)
++        self.apply_map_values(out,f'{m.uid} {mode} {val:g} ({len(idx)} cells)')
++    def after_edit(self):self._update_target();self._rebuild_tree();self.refresh_map();self.refresh_data_view();self.refresh_differences();self._status('Working copy modified • checksum may require correction')
++    def undo(self):
++        if not self.project:return
++        lab=self.project.undo();
++        if lab:self.after_edit();self._status('Undo: '+lab)
++    def redo(self):
++        if not self.project:return
++        lab=self.project.redo();
++        if lab:self.after_edit();self._status('Redo: '+lab)
+     def verify_checksum(self):
+-        if self.data is None:return
+-        ok,s,c,e=checksum_status(self.data); self._refresh_target(); messagebox.showinfo('MM8GMC checksum',f'{"VALID" if ok else "INVALID"}\nstored 0x{s:04X}\ncomplement 0x{c:04X}\nexpected 0x{e:04X}')
+-    def correct_checksum_ui(self):
+-        if self.data is None:return
+-        if not messagebox.askyesno('Correct checksum','Correct the validated MM8GMC checksum field in the current working copy?'):return
+-        try:self.data=correct_checksum(self.data); self._refresh_target(); self._set_status('Checksum corrected in working copy. Export to write a new file.')
+-        except Exception as e:messagebox.showerror('Checksum',str(e))
+-    def mask_rear_o2(self):
+-        if self.data is None:return
+-        codes=['P0420','P0137','P0138','P0139','P0140','P0141'];
+-        if not messagebox.askyesno('Race/off-road DTC mask','Mask P0420 and downstream O2 registrations in the working copy?\n\nFor race/off-road use only.'):return
+-        try:self.data=mask_dtcs(self.data,codes); self._refresh_target(); self._set_status('Rear O2 + catalyst records masked; checksum must be corrected before export.')
+-        except Exception as e:messagebox.showerror('DTC mask',str(e))
+-    def compare_original(self,other=None):
+-        if self.data is None:return
+-        b=other if other is not None else self.original; r=compare_bytes(self.data,b); self.compare_text.delete('1.0','end'); self.compare_text.insert('end',f'Changed bytes: {r["changed_bytes"]}\nRuns: {len(r["runs"])}\nFirst: {None if r["first"] is None else hex(r["first"])}\nLast: {None if r["last"] is None else hex(r["last"])}\n\n')
+-        for a,z in r['runs'][:1000]:self.compare_text.insert('end',f'0x{a:06X}..0x{z:06X}  ({z-a+1} bytes)\n')
+-        self.nb.select(self.compare_tab)
+-    def export_bin(self):
+-        if self.data is None:return
+-        p=filedialog.asksaveasfilename(defaultextension='.bin',filetypes=[('BIN','*.bin'),('All','*.*')],initialfile=(self.path.stem+'_Classic.bin' if self.path else 'MM8GMC_Classic.bin'))
+-        if p:Path(p).write_bytes(self.data); self._set_status(f'Exported {Path(p).name}')
+-    def plot_current(self,surface=False):
+-        if self.data is None or not hasattr(self,'current_map'):return
+-        try:
+-            import matplotlib.pyplot as plt
+-            import numpy as np
+-            m=self.current_map; vals=np.array([engineer(v,m.equation) for v in read_map(self.data,m)],dtype=float).reshape(m.rows,m.cols)
+-            if surface and m.rows>1 and m.cols>1:
+-                fig=plt.figure(); ax=fig.add_subplot(111,projection='3d'); X,Y=np.meshgrid(np.arange(m.cols),np.arange(m.rows)); ax.plot_surface(X,Y,vals); ax.set_zlabel(m.units)
+-            else:
+-                fig,ax=plt.subplots();
+-                if m.rows==1:ax.plot(np.arange(m.cols),vals[0],marker='o')
+-                else:
+-                    for r in range(m.rows):ax.plot(np.arange(m.cols),vals[r],alpha=.6)
+-                ax.set_ylabel(m.units)
+-            ax.set_title(m.name); plt.show()
+-        except Exception as e:messagebox.showerror('Plot',str(e))
++        if not self.project:return
++        ok,s,c,e=checksum_status(self.data); self._update_target(); messagebox.showinfo('MM8GMC checksum',f'{"VALID" if ok else "INVALID"}\nStored: 0x{s:04X}\nComplement: 0x{c:04X}\nExpected: 0x{e:04X}')
++    def correct_checksum(self):
++        if not self.project:return
++        try:new=correct_checksum(self.data)
++        except Exception as e:messagebox.showerror('Checksum',str(e));return
++        self.project.replace_working('Correct MM8GMC checksum',new); self.after_edit(); self._status('Checksum corrected in current version')
++    def mask_dtc(self):
++        if not self.project:return
++        if not messagebox.askyesno('Race/off-road DTC mask','Mask P0420 and the resolved downstream O2 registrations?\n\nFor non-emissions-compliant race/off-road use only.'):return
++        try:new=mask_dtcs(self.data,['P0420','P0137','P0138','P0139','P0140','P0141'])
++        except Exception as e:messagebox.showerror('DTC mask',str(e));return
++        self.project.replace_working('Rear O2 + catalyst DTC mask',new);self.after_edit()
++    def refresh_differences(self):
++        self.diff_tree.delete(*self.diff_tree.get_children())
++        if not self.project:return
++        valid_compare=self.compare is not None and len(self.compare)==len(self.data)
++        other=self.compare if valid_compare else self.original; label='Compare BIN' if valid_compare else 'Ori'; root=self.diff_tree.insert('', 'end', text=f'Current vs {label}',open=True)
++        total=0
++        for m in self.maps:
++            if m.address+m.byte_len>len(self.data):continue
++            a=read_map(self.data,m); b=read_map(other,m); changed=[i for i,(x,y) in enumerate(zip(a,b)) if x!=y]
++            if changed:
++                byte_changes=sum(1 for i in range(m.byte_len) if self.data[m.address+i]!=other[m.address+i]); total+=byte_changes
++                iid=self.diff_tree.insert(root,'end',text=f'{m.uid} {m.name}',values=(len(changed),byte_changes,f'0x{m.address:X}')); self.tree_kind[iid]=('diffmap',m)
++        raw=compare_bytes(self.data,other); rr=self.diff_tree.insert(root,'end',text='Raw changed runs',values=('',raw['changed_bytes'],''),open=False)
++        for a,z in raw['runs'][:500]:self.diff_tree.insert(rr,'end',text=f'0x{a:06X} .. 0x{z:06X}',values=('',z-a+1,f'0x{a:X}'))
++    def diff_double(self,e=None):
++        s=self.diff_tree.selection();
++        if not s:return
++        txt=self.diff_tree.item(s[0],'text')
++        if txt.startswith('0x'):
++            try:self.goto(int(txt.split()[0],16))
++            except:pass
++        else:
++            uid=txt.split()[0]; m=next((x for x in self.maps if x.uid==uid),None)
++            if m:self.show_map(m)
++    def find_parallel(self):
++        if not self.project or not self.current_map:return
++        m=self.current_map; hits=find_parallel_blocks(self.data,m.address,m.byte_len,100); win=tk.Toplevel(self);win.title('Parallel / identical raw blocks');win.geometry('520x420');ttk.Label(win,text=f'{m.uid} {m.name}\nExact {m.byte_len}-byte block matches elsewhere in the file:').pack(anchor='w',padx=8,pady=6);lb=tk.Listbox(win,font=('Consolas',10));lb.pack(fill='both',expand=True,padx=8,pady=4)
++        for a in hits:lb.insert('end',f'0x{a:06X}')
++        if not hits:lb.insert('end','No exact parallel blocks found.')
++        def go(e=None):
++            s=lb.curselection();
++            if s and hits:self.goto(hits[s[0]]);win.destroy()
++        lb.bind('<Double-1>',go);ttk.Button(win,text='Go to selected',command=go).pack(pady=6)
++    def scan_axes(self):
++        if not self.project:return
++        self._status('Scanning calibration area for monotonic axis candidates…');self.update_idletasks();self.candidates=find_axis_candidates(self.data,0x1C0000,0x200000,min_count=6,max_count=32,max_results=250);self._rebuild_tree();self._status(f'Axis candidate scan complete: {len(self.candidates)} structural candidates. No semantics assigned.')
++    def create_map(self,address=None,cols=None,rows=None):
++        if not self.project:return
++        address=self._current_addr() if address is None else address; top=tk.Toplevel(self);top.title('Create map definition');top.geometry('420x470'); fields={}
++        defaults={'UID':f'USR_{len([m for m in self.maps if m.uid.startswith("USR_")])+1:03d}','Name':'User map','Category':'User / Manual','Address':f'0x{address:X}','Rows':str(rows or 1),'Columns':str(cols or 16),'Bits':'16','Signed':'0','Units':'RAW','Equation':'X','X axis address':'','X axis units':'','X axis equation':'X','Y axis address':'','Y axis units':'','Y axis equation':'X'}
++        for r,(k,v) in enumerate(defaults.items()):ttk.Label(top,text=k).grid(row=r,column=0,sticky='e',padx=5,pady=3);var=tk.StringVar(value=v);fields[k]=var;ttk.Entry(top,textvariable=var,width=30).grid(row=r,column=1,sticky='ew',padx=5,pady=3)
++        top.columnconfigure(1,weight=1)
++        def ok():
++            try:
++                m=MapDef(uid=fields['UID'].get().strip(),name=fields['Name'].get().strip(),category=fields['Category'].get().strip(),address=int(fields['Address'].get(),0),rows=int(fields['Rows'].get()),cols=int(fields['Columns'].get()),bits=int(fields['Bits'].get()),signed=fields['Signed'].get().strip().lower() in ('1','true','yes','s'),units=fields['Units'].get(),equation=fields['Equation'].get(),x=AxisDef(address=int(fields['X axis address'].get(),0) if fields['X axis address'].get().strip() else None,count=int(fields['Columns'].get()),units=fields['X axis units'].get(),equation=fields['X axis equation'].get()),y=AxisDef(address=int(fields['Y axis address'].get(),0) if fields['Y axis address'].get().strip() else None,count=int(fields['Rows'].get()),units=fields['Y axis units'].get(),equation=fields['Y axis equation'].get()),editable_policy='expert_raw',confidence='USER_DEFINED',source='Classic manual')
++                if m.address<0 or m.address+m.byte_len>len(self.data):raise ValueError('map exceeds image')
++                self.maps.append(m);self.project.custom_maps.append(map_to_dict(m));self._rebuild_tree();self.show_map(m);top.destroy()
++            except Exception as e:messagebox.showerror('Create map',str(e),parent=top)
++        ttk.Button(top,text='Create',command=ok).grid(row=len(defaults),column=1,sticky='e',padx=6,pady=10)
++    def map_properties(self):
++        m=self.current_map
++        if not m:return
++        top=tk.Toplevel(self);top.title('Map properties');top.geometry('560x700'); fields={}; defaults={'Name':m.name,'Category':m.category,'Address':f'0x{m.address:X}','Rows':m.rows,'Columns':m.cols,'Bits':m.bits,'Signed':'1' if m.signed else '0','Units':m.units,'Equation':m.equation,'X axis address':'' if m.x.address is None else f'0x{m.x.address:X}','X axis units':m.x.units,'X axis equation':m.x.equation,'Y axis address':'' if m.y.address is None else f'0x{m.y.address:X}','Y axis units':m.y.units,'Y axis equation':m.y.equation,'Description':m.description}
++        for r,(k,v) in enumerate(defaults.items()):ttk.Label(top,text=k).grid(row=r,column=0,sticky='ne',padx=5,pady=3);var=tk.StringVar(value=str(v));fields[k]=var;w=ttk.Entry(top,textvariable=var,width=45);w.grid(row=r,column=1,sticky='ew',padx=5,pady=3)
++        top.columnconfigure(1,weight=1)
++        def save():
++            try:
++                old_uid=m.uid;m.name=fields['Name'].get();m.category=fields['Category'].get();m.address=int(fields['Address'].get(),0);m.rows=int(fields['Rows'].get());m.cols=int(fields['Columns'].get());m.bits=int(fields['Bits'].get());m.signed=fields['Signed'].get().lower() in ('1','true','yes','s');m.units=fields['Units'].get();m.equation=fields['Equation'].get();m.description=fields['Description'].get()
++                m.x.address=int(fields['X axis address'].get(),0) if fields['X axis address'].get().strip() else None; m.x.count=m.cols; m.x.units=fields['X axis units'].get(); m.x.equation=fields['X axis equation'].get()
++                m.y.address=int(fields['Y axis address'].get(),0) if fields['Y axis address'].get().strip() else None; m.y.count=m.rows; m.y.units=fields['Y axis units'].get(); m.y.equation=fields['Y axis equation'].get()
++                if m.address+m.byte_len>len(self.data):raise ValueError('map exceeds image')
++                self.project.property_overrides[old_uid]={'name':m.name,'category':m.category,'address':m.address,'rows':m.rows,'cols':m.cols,'bits':m.bits,'signed':m.signed,'units':m.units,'equation':m.equation,'description':m.description,'x':asdict(m.x),'y':asdict(m.y)};self._rebuild_tree();self.show_map(m);top.destroy()
++            except Exception as e:messagebox.showerror('Properties',str(e),parent=top)
++        ttk.Button(top,text='Apply project-local properties',command=save).grid(row=len(defaults),column=1,sticky='e',padx=6,pady=10)
++    def toggle_transpose(self):self.transpose=not self.transpose;self.refresh_map();self._status('Map display transposed' if self.transpose else 'Map display normal')
++    def add_bookmark(self,address=None,name=None):
++        if not self.project:return
++        a=self._current_addr() if address is None else int(address); n=name or simpledialog.askstring('Bookmark','Bookmark name:',initialvalue=f'0x{a:X}')
++        if n:self.project.bookmarks[n]=a;self._rebuild_tree()
++    def delete_bookmark(self,name):
++        if self.project:self.project.bookmarks.pop(name,None);self._rebuild_tree()
++    def project_properties(self):
++        if not self.project:return
++        top=tk.Toplevel(self);top.title('Project properties');top.geometry('500x380'); vals={'Project name':self.project.name,'Vehicle':self.project.vehicle,'ECU':self.project.ecu,'Notes':self.project.notes}; vars={}
++        for r,(k,v) in enumerate(vals.items()):ttk.Label(top,text=k).grid(row=r,column=0,sticky='ne',padx=6,pady=5);var=tk.StringVar(value=v);vars[k]=var;ttk.Entry(top,textvariable=var,width=48).grid(row=r,column=1,sticky='ew',padx=6,pady=5)
++        top.columnconfigure(1,weight=1)
++        def save():self.project.name=vars['Project name'].get();self.project.vehicle=vars['Vehicle'].get();self.project.ecu=vars['ECU'].get();self.project.notes=vars['Notes'].get();self._rebuild_tree();top.destroy()
++        ttk.Button(top,text='Save',command=save).grid(row=len(vals),column=1,sticky='e',padx=6,pady=10)
++    def new_version(self):
++        if not self.project:return
++        n=simpledialog.askstring('New version','Version name:',initialvalue='Tune_1')
++        if not n:return
++        try:self.project.create_version(n,True);self._update_version_combo();self.refresh_all();self._status('Created version '+n)
++        except Exception as e:messagebox.showerror('Version',str(e))
++    def save_version(self):
++        if not self.project or self.project.current_version=='Ori':return
++        self.project.save_snapshot();self._update_version_combo();self._status('Saved version snapshot: '+self.project.current_version)
++    def switch_version(self,e=None):
++        if not self.project:return
++        n=self.version_var.get()
++        try:self.project.switch_version(n);self._update_version_combo();self.refresh_all();self._status('Switched to version '+n)
++        except Exception as e:messagebox.showerror('Version',str(e))
++    def delete_version(self):
++        if not self.project:return
++        n=self.project.current_version
++        try:self.project.delete_version(n);self._update_version_combo();self.refresh_all()
++        except Exception as e:messagebox.showerror('Version',str(e))
++    def show_workflow(self):
++        messagebox.showinfo('Expert Desktop workflow','Playlist-inspired workflow:\n\n1. Open BIN / project and keep Ori immutable.\n2. Choose 8/16/32-bit, signed/unsigned, decimal/hex and endian in Data view.\n3. Use 2D Finder and change row width until raw structures align; then use map 2D/3D, native maps, or axis-candidate scan to investigate.\n4. Create/rename maps and document axes/units in Properties.\n5. Find exact parallel map blocks when looking for related structures.\n6. Edit selected map cells with Set, +Raw, %, or multiply.\n7. Save tune versions and compare current vs Ori or another BIN.\n8. Verify/correct checksum before exporting.\n\nStructural candidate detection never assigns ECU semantics automatically.')
+ 
+-if __name__=='__main__': ClassicApp().mainloop()
++if __name__=='__main__':ClassicApp().mainloop()
+diff -ruN '--exclude=__pycache__' '--exclude=SOURCE_MANIFEST.json' /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/map_scanner.py /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/map_scanner.py
+--- /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/map_scanner.py	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/map_scanner.py	2026-10-27 14:42:05.912990445 +0000
+@@ -0,0 +1,61 @@
++from __future__ import annotations
++from dataclasses import dataclass
++
++@dataclass
++class AxisCandidate:
++    address:int
++    count:int
++    minimum:int
++    maximum:int
++    direction:str
++    score:float
++
++
++def find_parallel_blocks(data:bytes|bytearray,address:int,length:int,max_results:int=100)->list[int]:
++    if length<=0:return []
++    block=bytes(data[address:address+length])
++    if len(block)!=length:return []
++    hay=bytes(data); out=[]; start=0
++    while len(out)<max_results:
++        i=hay.find(block,start)
++        if i<0:break
++        if i!=address:out.append(i)
++        start=i+1
++    return out
++
++
++def _words_be(data:bytes|bytearray,start:int,end:int):
++    end=min(end,len(data)); start=max(0,start+(start&1))
++    vals=[]
++    for a in range(start,end-1,2): vals.append((a,int.from_bytes(data[a:a+2],'big')))
++    return vals
++
++
++def find_axis_candidates(data:bytes|bytearray,start:int=0x1C0000,end:int=0x200000,min_count:int=6,max_count:int=32,max_results:int=250)->list[AxisCandidate]:
++    words=_words_be(data,start,end); out=[]; i=0
++    while i<len(words)-min_count:
++        # Do not absorb long constant padding into an otherwise monotonic axis.
++        # Start at the first transition; a single leading zero remains possible
++        # and is valid for many real calibration axes.
++        if words[i][1] == words[i+1][1]:
++            i += 1
++            continue
++        a0,v0=words[i]; j=i+1; direction=0
++        while j<len(words) and j-i<max_count:
++            prev=words[j-1][1]; cur=words[j][1]
++            if cur==prev: j+=1; continue
++            d=1 if cur>prev else -1
++            if direction==0: direction=d
++            elif d!=direction: break
++            j+=1
++        n=j-i
++        if n>=min_count and direction:
++            vals=[x[1] for x in words[i:j]]; span=max(vals)-min(vals); unique=len(set(vals))
++            if span>5 and unique>=max(min_count-1,int(n*.70)):
++                smooth=sum(abs(vals[k]-vals[k-1]) for k in range(1,n))
++                score=(unique/n)*10 + min(n,20)/5 + (1 if smooth and span/smooth>.35 else 0)
++                out.append(AxisCandidate(a0,n,min(vals),max(vals),'up' if direction>0 else 'down',score))
++                i=j-1
++        i+=1
++    out.sort(key=lambda x:(-x.score,-x.count,x.address))
++    return out[:max_results]
+diff -ruN '--exclude=__pycache__' '--exclude=SOURCE_MANIFEST.json' /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/mm8gmc_core.py /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/mm8gmc_core.py
+--- /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/mm8gmc_core.py	2026-10-27 14:31:02.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/mm8gmc_core.py	2026-10-27 14:43:53.407266224 +0000
+@@ -172,13 +172,14 @@
+ def engineer(raw:int,equation:str)->float|int:
+     eq=(equation or 'X').replace(' ','')
+     if eq in ('X','x'): return raw
+-    m=re.fullmatch(r'X\*([+-]?[0-9.eE]+)',eq)
+-    if m: return raw*float(m.group(1))
+-    m=re.fullmatch(r'X/([+-]?[0-9.eE]+)',eq)
+-    if m: return raw/float(m.group(1))
+-    m=re.fullmatch(r'X\+([+-]?[0-9.eE]+)',eq)
++    num=r'([+-]?[0-9.]+(?:[eE][+-]?[0-9]+)?)'
++    m=re.fullmatch(r'X\*'+num+r'([+-][0-9.]+(?:[eE][+-]?[0-9]+)?)?',eq)
++    if m: return raw*float(m.group(1))+(float(m.group(2)) if m.group(2) else 0.0)
++    m=re.fullmatch(r'X/'+num+r'([+-][0-9.]+(?:[eE][+-]?[0-9]+)?)?',eq)
++    if m: return raw/float(m.group(1))+(float(m.group(2)) if m.group(2) else 0.0)
++    m=re.fullmatch(r'X\+'+num,eq)
+     if m: return raw+float(m.group(1))
+-    m=re.fullmatch(r'X-([+-]?[0-9.eE]+)',eq)
++    m=re.fullmatch(r'X-'+num,eq)
+     if m: return raw-float(m.group(1))
+     return raw
+ 
+diff -ruN '--exclude=__pycache__' '--exclude=SOURCE_MANIFEST.json' /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/project_model.py /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/project_model.py
+--- /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/project_model.py	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/project_model.py	2026-10-27 14:41:34.502732084 +0000
+@@ -0,0 +1,146 @@
++from __future__ import annotations
++from dataclasses import dataclass, field
++from pathlib import Path
++import hashlib, json
++from typing import Optional
++
++
++def sha256_bytes(data: bytes | bytearray) -> str:
++    return hashlib.sha256(bytes(data)).hexdigest()
++
++
++def make_runs(original: bytes, current: bytes | bytearray) -> list[dict]:
++    if len(original) != len(current):
++        raise ValueError('length mismatch')
++    out=[]; start=None; buf=bytearray()
++    for i,(a,b) in enumerate(zip(original,current)):
++        if a != b:
++            if start is None or i != start+len(buf):
++                if start is not None: out.append({'start':start,'hex':bytes(buf).hex().upper()})
++                start=i; buf=bytearray()
++            buf.append(b)
++        elif start is not None:
++            out.append({'start':start,'hex':bytes(buf).hex().upper()}); start=None; buf=bytearray()
++    if start is not None: out.append({'start':start,'hex':bytes(buf).hex().upper()})
++    return out
++
++
++def apply_runs(original: bytes, runs: list[dict]) -> bytearray:
++    out=bytearray(original)
++    for r in runs:
++        start=int(r['start']); b=bytes.fromhex(r['hex']); out[start:start+len(b)]=b
++    return out
++
++@dataclass
++class EditPatch:
++    label: str
++    changes: list[tuple[int,int,int]]  # address, old, new
++
++@dataclass
++class ProjectModel:
++    original: bytes
++    source_path: Optional[Path]=None
++    project_path: Optional[Path]=None
++    name: str='Untitled MM8GMC Project'
++    vehicle: str='Fiat 500 1.4 MultiAir'
++    ecu: str='Marelli MM8GMC HW550 / 55236518'
++    notes: str=''
++    current_version: str='Working'
++    working: bytearray=field(init=False)
++    versions: dict[str,list[dict]]=field(default_factory=dict)
++    bookmarks: dict[str,int]=field(default_factory=dict)
++    custom_maps: list[dict]=field(default_factory=list)
++    property_overrides: dict[str,dict]=field(default_factory=dict)
++    undo_stack: list[EditPatch]=field(default_factory=list)
++    redo_stack: list[EditPatch]=field(default_factory=list)
++
++    def __post_init__(self):
++        self.working=bytearray(self.original)
++        self.versions.setdefault('Working',[])
++
++    @property
++    def source_sha256(self): return sha256_bytes(self.original)
++
++    def is_read_only_version(self)->bool: return self.current_version=='Ori'
++
++    def patch_bytes(self, label: str, writes: list[tuple[int,int]]) -> int:
++        if self.is_read_only_version(): raise ValueError('Ori is read-only. Create or switch to a tune version first.')
++        changes=[]
++        for address,new in writes:
++            if not 0 <= address < len(self.working): raise ValueError(f'address out of range: 0x{address:X}')
++            old=self.working[address]; new=int(new)&0xFF
++            if old!=new: changes.append((address,old,new))
++        if not changes:return 0
++        for a,old,new in changes:self.working[a]=new
++        self.undo_stack.append(EditPatch(label,changes)); self.redo_stack.clear(); return len(changes)
++
++    def replace_working(self, label: str, new_data: bytes | bytearray) -> int:
++        if len(new_data)!=len(self.working): raise ValueError('length mismatch')
++        writes=[(i,b) for i,b in enumerate(new_data) if self.working[i]!=b]
++        return self.patch_bytes(label,writes)
++
++    def undo(self)->Optional[str]:
++        if not self.undo_stack:return None
++        p=self.undo_stack.pop()
++        for a,old,new in reversed(p.changes):self.working[a]=old
++        self.redo_stack.append(p); return p.label
++
++    def redo(self)->Optional[str]:
++        if not self.redo_stack:return None
++        p=self.redo_stack.pop()
++        for a,old,new in p.changes:self.working[a]=new
++        self.undo_stack.append(p); return p.label
++
++    def save_snapshot(self, name: Optional[str]=None):
++        name=(name or self.current_version).strip()
++        if not name or name=='Ori': raise ValueError('invalid version name')
++        self.versions[name]=make_runs(self.original,self.working)
++        self.current_version=name
++
++    def create_version(self,name:str,from_current:bool=True):
++        name=name.strip()
++        if not name or name=='Ori' or name in self.versions: raise ValueError('version name already exists or is invalid')
++        self.versions[name]=make_runs(self.original,self.working) if from_current else []
++        self.current_version=name
++        self.working=apply_runs(self.original,self.versions[name]); self.undo_stack.clear(); self.redo_stack.clear()
++
++    def switch_version(self,name:str):
++        if self.current_version!='Ori': self.versions[self.current_version]=make_runs(self.original,self.working)
++        if name=='Ori': self.working=bytearray(self.original)
++        elif name in self.versions:self.working=apply_runs(self.original,self.versions[name])
++        else:raise KeyError(name)
++        self.current_version=name; self.undo_stack.clear(); self.redo_stack.clear()
++
++    def delete_version(self,name:str):
++        if name in ('Ori','Working'): raise ValueError('cannot delete this version')
++        self.versions.pop(name,None)
++        if self.current_version==name:self.switch_version('Working')
++
++    def to_json(self)->dict:
++        if self.current_version!='Ori': self.versions[self.current_version]=make_runs(self.original,self.working)
++        return {
++            'format':'MarelliCalClassicProject','version':1,'name':self.name,'vehicle':self.vehicle,'ecu':self.ecu,'notes':self.notes,
++            'source_path':str(self.source_path) if self.source_path else None,'source_sha256':self.source_sha256,'image_size':len(self.original),
++            'current_version':self.current_version,'versions':self.versions,'bookmarks':self.bookmarks,'custom_maps':self.custom_maps,
++            'property_overrides':self.property_overrides,
++        }
++
++    def save(self,path:Path):
++        path=Path(path); path.write_text(json.dumps(self.to_json(),indent=2)+'\n',encoding='utf-8'); self.project_path=path
++
++    @classmethod
++    def load(cls,path:Path,source_override:Optional[Path]=None)->'ProjectModel':
++        path=Path(path); j=json.loads(path.read_text(encoding='utf-8'))
++        if j.get('format')!='MarelliCalClassicProject':raise ValueError('not a MarelliCal Classic project')
++        src=Path(source_override) if source_override else (Path(j['source_path']) if j.get('source_path') else None)
++        if not src or not src.exists():raise FileNotFoundError('original BIN path is unavailable')
++        original=src.read_bytes()
++        if sha256_bytes(original)!=j['source_sha256']:raise ValueError('original BIN SHA-256 does not match project')
++        p=cls(original=original,source_path=src,project_path=path,name=j.get('name','Untitled'),vehicle=j.get('vehicle',''),ecu=j.get('ecu',''),notes=j.get('notes',''))
++        p.versions=j.get('versions',{'Working':[]}); p.bookmarks={str(k):int(v) for k,v in j.get('bookmarks',{}).items()}; p.custom_maps=j.get('custom_maps',[]); p.property_overrides=j.get('property_overrides',{})
++        target=j.get('current_version','Working')
++        if target=='Ori': p.working=bytearray(p.original)
++        elif target in p.versions: p.working=apply_runs(p.original,p.versions[target])
++        else: target='Working'; p.working=apply_runs(p.original,p.versions.get('Working',[]))
++        p.current_version=target; p.undo_stack.clear(); p.redo_stack.clear(); p.project_path=path
++        return p
+diff -ruN '--exclude=__pycache__' '--exclude=SOURCE_MANIFEST.json' /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/tests/test_core.py /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/tests/test_core.py
+--- /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/tests/test_core.py	2026-10-27 14:32:12.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/tests/test_core.py	2026-10-27 14:43:53.407430628 +0000
+@@ -38,6 +38,10 @@
+         self.assertEqual(read_map(self.stock,by['0x5036'])[-2:],[-25,-50])
+         changed=[m.uid for m in maps if read_map(self.stock,m)!=read_map(self.tuned,m)]
+         self.assertEqual(changed,['0x5001','0x5003','0x5010','0x5011','0x5013','0x501C','0x501F','0x5039'])
++    def test_affine_equations(self):
++        self.assertAlmostEqual(engineer(100,'X*0.1+2'),12.0)
++        self.assertAlmostEqual(engineer(100,'X/10-3'),7.0)
++        self.assertAlmostEqual(engineer(100,'X+2.5'),102.5)
+     def test_xdf_parser_minimal(self):
+         xml='''<XDFFORMAT><XDFHEADER><CATEGORY index="0x0" name="Fuel"/></XDFHEADER><XDFTABLE uniqueid="0x1"><title>T</title><CATEGORYMEM category="0x0"/><XDFAXIS id="z"><EMBEDDEDDATA mmedaddress="0x100" mmedelementsizebits="16" mmedrowcount="2" mmedcolcount="3" mmedtypeflags="0x01"/><units>deg</units><MATH equation="X*0.0625"/></XDFAXIS></XDFTABLE></XDFFORMAT>'''
+         with tempfile.NamedTemporaryFile('w',suffix='.xdf',delete=False) as f:f.write(xml); name=f.name
+diff -ruN '--exclude=__pycache__' '--exclude=SOURCE_MANIFEST.json' /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/tests/test_project_model.py /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/tests/test_project_model.py
+--- /mnt/data/winols_clone_work/MarelliCal_Classic_v1_7_2/classic/tests/test_project_model.py	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_0_winols_work/classic/tests/test_project_model.py	2026-10-27 14:41:34.502864100 +0000
+@@ -0,0 +1,26 @@
++import sys, tempfile, unittest
++from pathlib import Path
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
++from project_model import *
++from map_scanner import *
++
++class ProjectModelTests(unittest.TestCase):
++    def test_runs_roundtrip(self):
++        a=bytes(range(32)); b=bytearray(a); b[2:5]=b'abc'; b[20]=99
++        self.assertEqual(bytes(apply_runs(a,make_runs(a,b))),bytes(b))
++    def test_undo_redo(self):
++        p=ProjectModel(bytes([0]*16)); self.assertEqual(p.patch_bytes('x',[(2,10),(3,11)]),2); self.assertEqual(p.working[2:4],b'\x0a\x0b')
++        self.assertEqual(p.undo(),'x'); self.assertEqual(p.working[2:4],b'\x00\x00'); self.assertEqual(p.redo(),'x'); self.assertEqual(p.working[2:4],b'\x0a\x0b')
++    def test_versions(self):
++        p=ProjectModel(bytes([0]*16)); p.patch_bytes('x',[(4,9)]); p.save_snapshot('Tune1'); p.create_version('Tune2',False); self.assertEqual(p.working[4],0); p.switch_version('Tune1'); self.assertEqual(p.working[4],9)
++    def test_project_file(self):
++        with tempfile.TemporaryDirectory() as td:
++            td=Path(td); src=td/'a.bin'; src.write_bytes(bytes([7])*64); p=ProjectModel(src.read_bytes(),source_path=src); p.patch_bytes('x',[(8,9)]); p.save_snapshot('Tune'); f=td/'x.mcalproj'; p.save(f); q=ProjectModel.load(f); self.assertEqual(q.working[8],9)
++    def test_parallel(self):
++        d=b'xxABCDyyABCDzz'; self.assertEqual(find_parallel_blocks(d,2,4),[8])
++    def test_axis_scan(self):
++        d=bytearray(512); vals=[100,200,300,400,500,600,700,800]
++        for i,v in enumerate(vals):d[100+i*2:102+i*2]=v.to_bytes(2,'big')
++        got=find_axis_candidates(d,80,160,min_count=6,max_results=20); self.assertTrue(any(x.address in (98,100) for x in got))
++
++if __name__=='__main__':unittest.main()

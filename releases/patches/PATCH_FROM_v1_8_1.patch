@@ -1,0 +1,883 @@
+diff -ruN '--exclude=*.png' '--exclude=SOURCE_MANIFEST.json' '--exclude=PATCH_FROM_v1_8_0.patch' '--exclude=PATCH_FROM_v1_7_2.patch' '--exclude=__pycache__' /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/MARELLICAL_CLASSIC_PROJECT_TEXTBOOK.md /mnt/data/MarelliCal_Classic_v1_8_2_work/src/MARELLICAL_CLASSIC_PROJECT_TEXTBOOK.md
+--- /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/MARELLICAL_CLASSIC_PROJECT_TEXTBOOK.md	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_2_work/src/MARELLICAL_CLASSIC_PROJECT_TEXTBOOK.md	2026-12-02 14:26:10.776751987 +0000
+@@ -0,0 +1,77 @@
++# MarelliCal Classic Project Textbook
++
++This document consolidates the current architectural/workflow chapters carried with the Classic track. Calibration evidence itself remains sourced from the shared MM8GMC core and the larger Fiat ECU textbook/evidence register.
++
++---
++
++# Chapter 6.5 — Dual Interfaces, Single Calibration Truth
++
++MarelliCal now deliberately separates **calibration truth** from **operator interface**. The Classic interface serves expert binary/map workflows similar to WinOLS. The Modern interface serves guided MM8GMC workflows such as Effect Tuner, Injector Studio, DTC management, checksum/export, and MPPS preflight. They are not allowed to maintain independent calibration constants.
++
++The authoritative machine-readable layer is `mm8gmc_core_v3.json`. It records strict target signatures, project checksum locations/algorithm, the six resolved DTC registration records, and the REV15 delta definitions with address, data type, confidence, and write policy. A generator emits both Python and Rust representations. A sync test regenerates both and requires byte-identical output before release.
++
++This architecture matters because MM8GMC reverse engineering evolves continuously. A correction such as signed S16 injector voltage handling, a DTC address, or a map confidence downgrade must change once and propagate to both interfaces. It also permits the interfaces to diverge productively: Classic can remain dense and expert-oriented while Modern can stay guarded and guided without changing what is known about the ECU.
++
++Current real-image parity remains: the supplied stock and modified 55236518 images share the REV15 injector-family values through 0x5038, including the signed voltage tail -25/-50; 0x5039 differs 6500→6800 and remains research-only rather than being promoted to a proven rev limiter.
++
++
++---
++
++# Chapter 6.6 — One Native REV15 Catalog for Both MarelliCal Interfaces
++
++## Objective
++
++Eliminate the architectural distinction between a 46-map REV14 base and an eight-map REV15 add-on. Both MarelliCal interfaces now consume one normalized 54-object catalog.
++
++## Why normalization was required
++
++The source REV15 XDF contains useful evidence but is not a perfect application-internal schema. In particular, the stoichiometric AFR constant is represented as an X-axis-only one-cell table, while some signed objects require semantic handling beyond a naive generic importer. Native normalization makes these properties explicit once.
++
++## Result
++
++Classic v1.7.2 uses the 54-object shared catalog as its default map tree. Modern core v0.6.5 generates `REV15_NATIVE[54]` from the same schema and exposes a fail-closed detector adapter.
++
++The application layers therefore no longer need to remember that stoich was the historical 46th-map special case or that REV15 began life as eight appended research definitions.
++
++## Evidence boundary
++
++Native visibility does not elevate research semantics. Objects marked unresolved/provisional remain so. Modern write policy remains conservative, while Classic exposes expert raw access only after warnings for protected/research objects.
++
++
++---
++
++# Chapter 6.7 — Discovery, Structural Similarity, and Selective Calibration Compare
++
++## 6.7.1 Workflow objective
++
++Classic is intended to support the expert calibration loop rather than imitate WinOLS cosmetically:
++
++`raw ROM → visually align → select data/axis → define object → search relatives → compare versions → selectively merge/revert → checksum/export`
++
++v1.8.2 closes three missing links in that loop: direct axis assignment from raw Finder, ranked structural map discovery, and a cell-level version comparison/merge workspace.
++
++## 6.7.2 Axis assignment is explicit
++
++A Finder selection can be assigned to the current map's X or Y axis. The selected raw value count must exactly equal the map's corresponding dimension. MarelliCal records address, width, signedness and byte order from the Finder selection, while preserving user-defined units/conversion. A count mismatch is rejected instead of being coerced.
++
++## 6.7.3 Candidate search is evidence, not semantics
++
++The automatic map scanner ranks likely table regions using monotonic-axis candidates, common table dimensions, local axis proximity, uniqueness and raw-data smoothness. It produces an address, proposed geometry and evidence score only. The scanner intentionally does not call a region "spark", "fuel", "boost", etc.
++
++This mirrors the project evidence discipline: structure can justify *where to investigate* without proving *what the calibration means*.
++
++## 6.7.4 Similarity search goes beyond exact duplicates
++
++Exact byte-copy search remains available. v1.8.2 adds a same-length structural search using correlation and least-squares affine fit. This can surface related calibration banks whose shapes are similar but whose absolute values differ, such as Normal/Sport or alternate operating-mode families.
++
++A high correlation is treated as a relationship candidate only. It does not establish shared runtime ownership or units.
++
++## 6.7.5 Comparison becomes an editing workspace
++
++The comparison workspace displays one selected map from a source (Ori, saved version, or external BIN) next to the active working version in Table, 2D and 3D form. Differing table cells are shaded and plot vertices are marked.
++
++Selected cells can be copied from the comparison source into the active version, or selectively reverted to Ori. This permits controlled calibration merges without replacing an entire map or file.
++
++## 6.7.6 MM8GMC evidence boundary
++
++No MM8GMC functional interpretation changed in this release. The shared REV15 54-map core, strict target signatures, checksum invariant, DTC registration grammar, and research/write-policy labels remain authoritative. v1.8.2 is an expert-workflow release, not a new tune or reverse-engineering conclusion.
+diff -ruN '--exclude=*.png' '--exclude=SOURCE_MANIFEST.json' '--exclude=PATCH_FROM_v1_8_0.patch' '--exclude=PATCH_FROM_v1_7_2.patch' '--exclude=__pycache__' /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/README.md /mnt/data/MarelliCal_Classic_v1_8_2_work/src/README.md
+--- /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/README.md	2026-10-27 16:26:10.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_2_work/src/README.md	2026-12-02 14:26:11.595976053 +0000
+@@ -1,8 +1,8 @@
+-# MarelliCal Classic v1.8.1 — Expert Desktop
++# MarelliCal Classic v1.8.2 — Expert Workflow
+ 
+ MarelliCal Classic is the dense, WinOLS-style interface for the Fiat/Marelli MM8GMC HW550 / SW 55236518 reverse-engineering project.
+ 
+-v1.8.0 established the playlist-informed workflow. v1.8.1 completes the next discovery loop: raw 2D drag-selection can become a map directly, maps can be detached into independent live table/2D/3D windows, and a conservative ASAP2/A2L importer can bring external CHARACTERISTIC definitions into the project. The original reference remains the linked **“101: WinOLS Guide - EDC15 Basic Map Finding”** playlist. The goal is functional familiarity — project tree, raw map discovery, representation changes, map properties, axes, parallel maps, versions, compare and multiple visualization modes — while retaining MarelliCal branding and MM8GMC-specific evidence/safety rules.
++v1.8.0 established the playlist-informed workflow and v1.8.1 added raw selection, detachable windows and conservative A2L import. v1.8.2 closes the next expert loop: Finder selections can become X/Y axes directly, likely map structures can be ranked automatically, parallel search now finds structurally similar maps as well as exact copies, and a side-by-side comparison workspace supports selective cell copy/revert. The original reference remains the linked **“101: WinOLS Guide - EDC15 Basic Map Finding”** playlist. The goal is functional familiarity — project tree, raw map discovery, representation changes, map properties, axes, parallel maps, versions, compare and multiple visualization modes — while retaining MarelliCal branding and MM8GMC-specific evidence/safety rules.
+ 
+ Run on Windows:
+ 
+@@ -15,10 +15,11 @@
+ 3. Use **2D Finder** and change row width to visually align raw data structures. Drag across a contiguous region and choose **Create map from selection** to carry its address/type/geometry into the map-definition dialog.
+ 4. Open one of the 54 native REV15 maps, scan for monotonic axis candidates, import reviewed ASAP2/A2L definitions, or create a manual map from an address.
+ 5. Define/adjust map title, category, address, geometry, signedness, units and conversion equation in Properties.
+-6. Use exact **Parallel** search to find identical copies of the selected raw block. Detach maps into separate table/2D/3D windows when comparing several calibrations at once.
+-7. Select map cells and apply Set, Add Raw, Percent or Multiply edits. Undo/redo is patch-based.
+-8. Save named tune versions and compare against Ori or an external BIN.
+-9. Verify/correct the validated MM8GMC checksum before export.
++6. Use **Parallel/Similar** search for exact copies or same-shape calibration candidates. Structural similarity reports correlation/affine fit but does not assert ECU semantics.
++7. Open the **Compare Workspace** to view Ori/another version/external BIN beside the active version in table/2D/3D form, then selectively copy or revert cells.
++8. Select map cells and apply Set, Add Raw, Percent or Multiply edits. Undo/redo is patch-based.
++9. Save named tune versions.
++10. Verify/correct the validated MM8GMC checksum before export.
+ 
+ ## Files
+ 
+@@ -31,6 +32,8 @@
+ - `WINOLS_PLAYLIST_REVIEW.md` — playlist workflow review and implementation mapping.
+ - `V1_8_0_RELEASE_NOTES.md` — previous workflow release.
+ - `V1_8_1_RELEASE_NOTES.md` — raw-selection, detached-window and A2L update.
++- `V1_8_2_RELEASE_NOTES.md` — direct axis assignment, structural map scanner, similarity search and comparison workspace.
++- `MARELLICAL_CLASSIC_PROJECT_TEXTBOOK.md` — consolidated Classic architecture/workflow chapters.
+ - `A2L_IMPORT_GUIDE.md` — supported ASAP2/A2L subset and review rules.
+ 
+ Structural map/axis candidates are never automatically assigned ECU semantics. Research/protected REV15 maps remain visibly marked and require an expert warning before raw writes.
+diff -ruN '--exclude=*.png' '--exclude=SOURCE_MANIFEST.json' '--exclude=PATCH_FROM_v1_8_0.patch' '--exclude=PATCH_FROM_v1_7_2.patch' '--exclude=__pycache__' /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/TEXTBOOK_CHAPTER_6_7_WORKFLOW_DISCOVERY_COMPARE.md /mnt/data/MarelliCal_Classic_v1_8_2_work/src/TEXTBOOK_CHAPTER_6_7_WORKFLOW_DISCOVERY_COMPARE.md
+--- /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/TEXTBOOK_CHAPTER_6_7_WORKFLOW_DISCOVERY_COMPARE.md	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_2_work/src/TEXTBOOK_CHAPTER_6_7_WORKFLOW_DISCOVERY_COMPARE.md	2026-12-02 14:26:10.768615030 +0000
+@@ -0,0 +1,35 @@
++# Chapter 6.7 — Discovery, Structural Similarity, and Selective Calibration Compare
++
++## 6.7.1 Workflow objective
++
++Classic is intended to support the expert calibration loop rather than imitate WinOLS cosmetically:
++
++`raw ROM → visually align → select data/axis → define object → search relatives → compare versions → selectively merge/revert → checksum/export`
++
++v1.8.2 closes three missing links in that loop: direct axis assignment from raw Finder, ranked structural map discovery, and a cell-level version comparison/merge workspace.
++
++## 6.7.2 Axis assignment is explicit
++
++A Finder selection can be assigned to the current map's X or Y axis. The selected raw value count must exactly equal the map's corresponding dimension. MarelliCal records address, width, signedness and byte order from the Finder selection, while preserving user-defined units/conversion. A count mismatch is rejected instead of being coerced.
++
++## 6.7.3 Candidate search is evidence, not semantics
++
++The automatic map scanner ranks likely table regions using monotonic-axis candidates, common table dimensions, local axis proximity, uniqueness and raw-data smoothness. It produces an address, proposed geometry and evidence score only. The scanner intentionally does not call a region "spark", "fuel", "boost", etc.
++
++This mirrors the project evidence discipline: structure can justify *where to investigate* without proving *what the calibration means*.
++
++## 6.7.4 Similarity search goes beyond exact duplicates
++
++Exact byte-copy search remains available. v1.8.2 adds a same-length structural search using correlation and least-squares affine fit. This can surface related calibration banks whose shapes are similar but whose absolute values differ, such as Normal/Sport or alternate operating-mode families.
++
++A high correlation is treated as a relationship candidate only. It does not establish shared runtime ownership or units.
++
++## 6.7.5 Comparison becomes an editing workspace
++
++The comparison workspace displays one selected map from a source (Ori, saved version, or external BIN) next to the active working version in Table, 2D and 3D form. Differing table cells are shaded and plot vertices are marked.
++
++Selected cells can be copied from the comparison source into the active version, or selectively reverted to Ori. This permits controlled calibration merges without replacing an entire map or file.
++
++## 6.7.6 MM8GMC evidence boundary
++
++No MM8GMC functional interpretation changed in this release. The shared REV15 54-map core, strict target signatures, checksum invariant, DTC registration grammar, and research/write-policy labels remain authoritative. v1.8.2 is an expert-workflow release, not a new tune or reverse-engineering conclusion.
+diff -ruN '--exclude=*.png' '--exclude=SOURCE_MANIFEST.json' '--exclude=PATCH_FROM_v1_8_0.patch' '--exclude=PATCH_FROM_v1_7_2.patch' '--exclude=__pycache__' /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/V1_8_2_RELEASE_NOTES.md /mnt/data/MarelliCal_Classic_v1_8_2_work/src/V1_8_2_RELEASE_NOTES.md
+--- /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/V1_8_2_RELEASE_NOTES.md	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_2_work/src/V1_8_2_RELEASE_NOTES.md	2026-12-02 14:26:10.763806659 +0000
+@@ -0,0 +1,30 @@
++# MarelliCal Classic v1.8.2 — Discovery + Compare Workflow
++
++v1.8.2 continues the WinOLS-inspired workflow work without changing the MM8GMC shared calibration core.
++
++## Added
++
++- **Finder → axis assignment**: drag-select the exact raw X or Y axis span in 2D Finder and assign it directly to the currently open map. MarelliCal requires the selected value count to exactly match map columns/rows; it never silently truncates or invents a stride.
++- **Ranked map-pattern scanner**: scans the calibration region using monotonic-axis evidence, common calibration geometries, table smoothness, uniqueness and nearby-axis structure. Results appear as `Potential / Map candidates` and are explicitly structural only.
++- **Similar/parallel map search**: in addition to byte-identical copies, search same-length blocks by raw-shape correlation and affine fit. Results report correlation, scale, offset, RMSE and score. A similarity hit is not treated as proof of common ECU function.
++- **Side-by-side comparison workspace**: compare current version against Ori, another saved project version or an external compare BIN. Table, 2D and 3D views show the two sources side-by-side and mark differing cells/vertices.
++- **Selective merge/revert**: select cells in the Current comparison table and copy those cells from the comparison source, or revert only those cells to Ori.
++- `ProjectModel.version_data()` supplies detached version bytes for comparison without switching the active project version.
++
++## Safety / evidence behavior retained
++
++- `Ori` remains immutable.
++- Imported `import_review` definitions remain write-locked.
++- Research/protected maps retain warning gates.
++- Automatic scanners never assign a functional ECU label.
++- MM8GMC strict target, checksum, DTC fail-closed and 54-map REV15 definitions are unchanged.
++
++## Validation
++
++- 21/21 Python unit tests PASS.
++- Python source compilation PASS.
++- Virtual GUI smoke PASS with the supplied 55236518 stock image.
++- Finder direct X-axis assignment smoke-tested on native map 0x5000.
++- Ranked map scanner completed on the real stock calibration region.
++- Base Hot Lambda similarity search found the related lambda/VVA structures without requiring exact byte identity.
++- Side-by-side comparison workspace created and refreshed against Ori successfully.
+diff -ruN '--exclude=*.png' '--exclude=SOURCE_MANIFEST.json' '--exclude=PATCH_FROM_v1_8_0.patch' '--exclude=PATCH_FROM_v1_7_2.patch' '--exclude=__pycache__' /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/V1_8_2_SELF_TEST_REPORT.json /mnt/data/MarelliCal_Classic_v1_8_2_work/src/V1_8_2_SELF_TEST_REPORT.json
+--- /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/V1_8_2_SELF_TEST_REPORT.json	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_2_work/src/V1_8_2_SELF_TEST_REPORT.json	2026-12-02 14:27:43.477649719 +0000
+@@ -0,0 +1,35 @@
++{
++  "product": "MarelliCal Classic",
++  "version": "1.8.2",
++  "milestone": "Discovery + Compare Workflow",
++  "status": "PASS",
++  "features": {
++    "finder_axis_assignment": true,
++    "ranked_map_pattern_scanner": true,
++    "similar_parallel_search": true,
++    "side_by_side_compare_workspace": true,
++    "selective_copy_from_source": true,
++    "selective_revert_to_ori": true,
++    "shared_mm8gmc_core_changed": false,
++    "native_rev15_maps": 54
++  },
++  "validation": {
++    "unit_tests": "21/21 PASS",
++    "python_compile": "PASS",
++    "generated_core_sync": "PASS",
++    "gui_virtual_display_smoke": "PASS",
++    "stock_target_checksum": "PASS",
++    "tuned_target_checksum": "PASS",
++    "real_map_scan": "PASS (200 ranked candidates returned at configured cap)",
++    "base_hot_similarity_real_image": [
++      "0x1E1CC2 corr 0.9770",
++      "0x1E1A38 corr 0.9248"
++    ],
++    "fresh_workflow_static_review": "PASS"
++  },
++  "notes": [
++    "Structural scanner results are candidates only; no ECU semantics assigned.",
++    "Similarity correlation does not prove common ECU function.",
++    "No physical ECU programming behavior changed."
++  ]
++}
+diff -ruN '--exclude=*.png' '--exclude=SOURCE_MANIFEST.json' '--exclude=PATCH_FROM_v1_8_0.patch' '--exclude=PATCH_FROM_v1_7_2.patch' '--exclude=__pycache__' /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/WINOLS_FEATURE_PARITY.md /mnt/data/MarelliCal_Classic_v1_8_2_work/src/WINOLS_FEATURE_PARITY.md
+--- /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/WINOLS_FEATURE_PARITY.md	2026-10-27 16:27:24.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_2_work/src/WINOLS_FEATURE_PARITY.md	2026-12-02 14:26:11.783829221 +0000
+@@ -44,3 +44,17 @@
+ | Little-endian imported/custom maps | Implemented at map and axis level |
+ | DAMOS/vendor extensions | Not claimed; requires later format-specific work |
+ | Full dock/re-dock window manager | Not yet; windows detach but do not re-dock |
++
++## v1.8.2 workflow parity additions
++
++| Workflow behavior | v1.8.2 status |
++| --- | --- |
++| Assign raw Finder selection directly as X/Y axis | Implemented; exact dimension match required |
++| Ranked likely-map search | Implemented structurally; no automatic semantic labels |
++| Similar/parallel map search with different values | Implemented using correlation + affine-fit metrics |
++| Side-by-side saved-version compare | Implemented for Ori / saved version / external BIN vs current |
++| Changed-cell highlighting in table | Implemented |
++| Changed vertices in 2D / 3D | Implemented |
++| Copy selected cells from comparison | Implemented |
++| Revert selected cells to Ori | Implemented |
++| Automatic functional naming from pattern | Deliberately not implemented |
+diff -ruN '--exclude=*.png' '--exclude=SOURCE_MANIFEST.json' '--exclude=PATCH_FROM_v1_8_0.patch' '--exclude=PATCH_FROM_v1_7_2.patch' '--exclude=__pycache__' /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/classic/README.md /mnt/data/MarelliCal_Classic_v1_8_2_work/src/classic/README.md
+--- /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/classic/README.md	2026-10-27 16:26:10.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_2_work/src/classic/README.md	2026-12-02 14:26:11.596138778 +0000
+@@ -1,8 +1,16 @@
+-# MarelliCal Classic v1.8.1 — Expert Desktop
++# MarelliCal Classic v1.8.2 — Expert Workflow
+ 
+ This release intentionally moves the Classic track toward the **workflow density** of WinOLS while retaining MarelliCal branding and MM8GMC safeguards.
+ 
+-## v1.8.1 workflow additions
++## v1.8.2 workflow additions
++
++- Assign a drag-selected Finder span directly as the current map X or Y axis; value count must exactly match map geometry.
++- Ranked structural map-pattern scanner using axis proximity, common dimensions and table smoothness.
++- Parallel search now includes correlation/affine-fit similar blocks, not only byte-identical copies.
++- Side-by-side comparison workspace for Ori/saved version/external BIN vs current, with changed-cell markers in Table/2D/3D.
++- Selectively copy source cells into current or revert selected cells to Ori.
++
++## Retained v1.8.1 additions
+ 
+ - Drag-select a continuous region directly in **2D Finder**.
+ - Create a manual map from that selection with address, value count, data width, signedness and endian prefilled.
+@@ -12,7 +20,7 @@
+ - Unresolved A2L datatype/geometry imports are marked `import_review` and are write-locked until the user validates them in Map Properties.
+ - Custom/imported maps now persist byte order in `.mcalproj`.
+ 
+-## Retained from v1.8.0
++## Retained from v1.8.0 and v1.8.1
+ 
+ - WinOLS-style project/object tree: Versions, Maps, Potential/axis candidates, Bookmarks.
+ - `.mcalproj` project files with SHA-256 bound original BIN and compact delta versions.
+diff -ruN '--exclude=*.png' '--exclude=SOURCE_MANIFEST.json' '--exclude=PATCH_FROM_v1_8_0.patch' '--exclude=PATCH_FROM_v1_7_2.patch' '--exclude=__pycache__' /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/classic/classic_app.py /mnt/data/MarelliCal_Classic_v1_8_2_work/src/classic/classic_app.py
+--- /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/classic/classic_app.py	2026-10-27 16:26:10.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_2_work/src/classic/classic_app.py	2026-12-02 14:26:34.507386614 +0000
+@@ -8,9 +8,9 @@
+ from mm8gmc_core import *
+ from project_model import ProjectModel
+ from definition_importer import load_a2l
+-from map_scanner import find_parallel_blocks, find_axis_candidates, linear_selection_geometry
++from map_scanner import find_parallel_blocks, find_axis_candidates, find_map_candidates, find_similar_blocks, linear_selection_geometry
+ 
+-APP_TITLE='MarelliCal Classic v1.8.1 — Expert Desktop'
++APP_TITLE='MarelliCal Classic v1.8.2 — Expert Workflow'
+ 
+ 
+ def clamp_raw(v:int,bits:int,signed:bool)->int:
+@@ -36,8 +36,11 @@
+         self.canvas.grid(row=0,column=0,sticky='nsew'); self.ybar.grid(row=0,column=1,sticky='ns'); self.xbar.grid(row=1,column=0,sticky='ew'); self.rowconfigure(0,weight=1); self.columnconfigure(0,weight=1)
+         self.canvas.bind('<Button-1>',self._click); self.canvas.bind('<Double-1>',self._double); self.canvas.bind('<MouseWheel>',lambda e:self.canvas.yview_scroll(-1 if e.delta>0 else 1,'units'))
+         self.m=None; self.data=None; self.eng=True; self.transpose=False; self.cells=[]; self.selected=set(); self.anchor=None
+-    def render(self,data,m,engineering=True,transpose=False):
+-        self.data=data; self.m=m; self.eng=engineering; self.transpose=transpose; self.selected.clear(); self.anchor=None; self.canvas.delete('all'); self.cells=[]
++    def render(self,data,m,engineering=True,transpose=False,compare_data=None):
++        self.data=data; self.m=m; self.eng=engineering; self.transpose=transpose; self.selected.clear(); self.anchor=None; self.canvas.delete('all'); self.cells=[]; self.diff_indices=set()
++        if data is not None and m is not None and compare_data is not None:
++            try:self.diff_indices={i for i,(a,b) in enumerate(zip(read_map(data,m),read_map(compare_data,m))) if a!=b}
++            except Exception:self.diff_indices=set()
+         if data is None or m is None:return
+         vals=read_map(data,m); xraw=read_axis(data,m.x); yraw=read_axis(data,m.y)
+         x=[engineer(v,m.x.equation) if isinstance(v,(int,float)) else v for v in xraw]; y=[engineer(v,m.y.equation) if isinstance(v,(int,float)) else v for v in yraw]
+@@ -52,7 +55,7 @@
+             yy=hh+r*ch; self.canvas.create_rectangle(0,yy,hw,yy+ch,fill='#e8edf1',outline='#b8c1c8'); self.canvas.create_text(hw-5,yy+ch/2,text=self._fmt(label),anchor='e',font=('Segoe UI',8))
+             for c in range(dc):
+                 idx=(c*m.cols+r) if transpose else (r*m.cols+c); raw=vals[idx]; v=engineer(raw,m.equation) if engineering else raw
+-                xx=hw+c*cw; color='#ffffff' if (r+c)%2==0 else '#f5f7f8'; rid=self.canvas.create_rectangle(xx,yy,xx+cw,yy+ch,fill=color,outline='#d0d5d9',tags=(f'cell_{idx}',)); tid=self.canvas.create_text(xx+cw-5,yy+ch/2,text=self._fmt(v),anchor='e',font=('Consolas',9),tags=(f'cell_{idx}',)); self.cells.append((idx,r,c,rid,tid,xx,yy,xx+cw,yy+ch))
++                xx=hw+c*cw; color=('#fff0c9' if idx in self.diff_indices else ('#ffffff' if (r+c)%2==0 else '#f5f7f8')); rid=self.canvas.create_rectangle(xx,yy,xx+cw,yy+ch,fill=color,outline='#d0d5d9',tags=(f'cell_{idx}',)); tid=self.canvas.create_text(xx+cw-5,yy+ch/2,text=self._fmt(v),anchor='e',font=('Consolas',9),tags=(f'cell_{idx}',)); self.cells.append((idx,r,c,rid,tid,xx,yy,xx+cw,yy+ch))
+         self.canvas.configure(scrollregion=(0,0,hw+dc*cw+2,hh+dr*ch+2))
+     def _fmt(self,v):
+         if isinstance(v,float):return f'{v:.4f}'.rstrip('0').rstrip('.')
+@@ -76,13 +79,15 @@
+         c=self._at(e)
+         if c and self.on_edit:self.on_edit(c[0])
+     def _paint(self):
+-        for idx,r,c,rid,tid,*_ in self.cells:self.canvas.itemconfigure(rid,fill='#cfe8ff' if idx in self.selected else ('#ffffff' if (r+c)%2==0 else '#f5f7f8'))
++        for idx,r,c,rid,tid,*_ in self.cells:self.canvas.itemconfigure(rid,fill='#cfe8ff' if idx in self.selected else ('#fff0c9' if idx in getattr(self,'diff_indices',set()) else ('#ffffff' if (r+c)%2==0 else '#f5f7f8')))
+     def selected_indices(self):return sorted(self.selected)
++    def set_selected(self,indices):
++        self.selected=set(int(i) for i in indices); self._paint()
+ 
+ class PlotCanvas(ttk.Frame):
+     def __init__(self,parent,mode='2d'):
+-        super().__init__(parent); self.mode=mode; self.canvas=tk.Canvas(self,bg='white',highlightthickness=0); self.canvas.pack(fill='both',expand=True); self.canvas.bind('<Configure>',lambda e:self.redraw()); self.data=None; self.m=None
+-    def set_map(self,data,m):self.data=data; self.m=m; self.redraw()
++        super().__init__(parent); self.mode=mode; self.canvas=tk.Canvas(self,bg='white',highlightthickness=0); self.canvas.pack(fill='both',expand=True); self.canvas.bind('<Configure>',lambda e:self.redraw()); self.data=None; self.m=None; self.compare_data=None
++    def set_map(self,data,m,compare_data=None):self.data=data; self.m=m; self.compare_data=compare_data; self.redraw()
+     def redraw(self):
+         c=self.canvas; c.delete('all'); w=max(c.winfo_width(),400); h=max(c.winfo_height(),300)
+         if self.data is None or self.m is None:return
+@@ -99,6 +104,13 @@
+                     if i>=len(vals):break
+                     x=left+(right-left)*(col/(max(1,cols-1))); y=bottom-(bottom-top)*((vals[i]-mn)/span); pts.extend((x,y))
+                 if len(pts)>=4:c.create_line(*pts,fill=palette[r%len(palette)],width=1.4)
++            if self.compare_data is not None:
++                try:
++                    other=read_map(self.compare_data,m); raw_now=read_map(self.data,m)
++                    for i,(v,ov) in enumerate(zip(vals,other)):
++                        if raw_now[i]==ov:continue
++                        rr=i//cols; cc=i%cols; x=left+(right-left)*(cc/max(1,cols-1)); y=bottom-(bottom-top)*((v-mn)/span); c.create_oval(x-3,y-3,x+3,y+3,fill='#d11',outline='')
++                except Exception:pass
+             c.create_text(left-5,top,text=f'{mx:.3g}',anchor='e',font=('Consolas',8)); c.create_text(left-5,bottom,text=f'{mn:.3g}',anchor='e',font=('Consolas',8))
+         else:
+             rows,cols=m.rows,m.cols
+@@ -114,6 +126,13 @@
+                 pts=[]
+                 for r in range(rows):x,y=p(r,col,vals[r*cols+col]); pts.extend((x,y))
+                 c.create_line(*pts,fill='#7d9db3')
++            if self.compare_data is not None:
++                try:
++                    raw_now=read_map(self.data,m); raw_other=read_map(self.compare_data,m)
++                    for i,(rv,ov) in enumerate(zip(raw_now,raw_other)):
++                        if rv==ov:continue
++                        rr=i//cols; cc=i%cols; x,y=p(rr,cc,vals[i]); c.create_oval(x-3,y-3,x+3,y+3,fill='#d11',outline='')
++                except Exception:pass
+ 
+ 
+ class RawFinderCanvas(ttk.Frame):
+@@ -150,7 +169,7 @@
+     def _context(self,e):
+         i=self._index_at(e)
+         if i is not None and self.selection_start is None:self.selection_start=self.selection_end=i
+-        menu=tk.Menu(self,tearoff=0); menu.add_command(label='Create map from selection',command=self.app.create_map_from_finder_selection); menu.add_command(label='Bookmark selection start',command=lambda:self.app.add_bookmark((self.selection() or {}).get('address',self.app._current_addr()))); menu.add_separator(); menu.add_command(label='Clear selection',command=self.clear_selection); menu.tk_popup(e.x_root,e.y_root)
++        menu=tk.Menu(self,tearoff=0); menu.add_command(label='Create map from selection',command=self.app.create_map_from_finder_selection); menu.add_command(label='Assign selection as current map X axis',command=lambda:self.app.assign_finder_axis('x')); menu.add_command(label='Assign selection as current map Y axis',command=lambda:self.app.assign_finder_axis('y')); menu.add_command(label='Bookmark selection start',command=lambda:self.app.add_bookmark((self.selection() or {}).get('address',self.app._current_addr()))); menu.add_separator(); menu.add_command(label='Clear selection',command=self.clear_selection); menu.tk_popup(e.x_root,e.y_root)
+     def _draw_selection(self):
+         c=self.canvas; c.delete('finder_selection')
+         if self.selection_start is None or self.selection_end is None:return
+@@ -202,10 +221,71 @@
+         except ValueError:pass
+         self.destroy()
+ 
++class CompareWorkspace(tk.Toplevel):
++    """Side-by-side map/version comparison with selective copy/revert."""
++    def __init__(self,app,m=None):
++        super().__init__(app); self.app=app; self.geometry('1320x820'); self.title('MarelliCal Compare Workspace'); self.protocol('WM_DELETE_WINDOW',self.destroy)
++        self.source_var=tk.StringVar(value='Ori'); self.map_var=tk.StringVar(); self.summary_var=tk.StringVar(value='')
++        bar=ttk.Frame(self,padding=4); bar.pack(fill='x')
++        ttk.Label(bar,text='Source').pack(side='left'); self.source_combo=ttk.Combobox(bar,textvariable=self.source_var,width=18,state='readonly'); self.source_combo.pack(side='left',padx=3); self.source_combo.bind('<<ComboboxSelected>>',lambda e:self.refresh())
++        ttk.Label(bar,text='Map').pack(side='left',padx=(10,2)); self.map_combo=ttk.Combobox(bar,textvariable=self.map_var,width=58,state='readonly'); self.map_combo.pack(side='left',padx=3,fill='x',expand=True); self.map_combo.bind('<<ComboboxSelected>>',lambda e:self.refresh())
++        ttk.Button(bar,text='Select all changed',command=self.select_changed).pack(side='left',padx=2); ttk.Button(bar,text='Copy source → current',command=self.copy_selected).pack(side='left',padx=2); ttk.Button(bar,text='Revert selected → Ori',command=self.revert_selected).pack(side='left',padx=2)
++        ttk.Label(self,textvariable=self.summary_var,padding=(6,2)).pack(fill='x')
++        self.nb=ttk.Notebook(self); self.nb.pack(fill='both',expand=True)
++        self.table_tab=ttk.Frame(self.nb); self.p2_tab=ttk.Frame(self.nb); self.p3_tab=ttk.Frame(self.nb); self.nb.add(self.table_tab,text='Side-by-side Table'); self.nb.add(self.p2_tab,text='Side-by-side 2D'); self.nb.add(self.p3_tab,text='Side-by-side 3D')
++        self.left_table=MapMatrix(self.table_tab); self.right_table=MapMatrix(self.table_tab)
++        pan=ttk.Panedwindow(self.table_tab,orient='horizontal'); pan.pack(fill='both',expand=True); lf=ttk.LabelFrame(pan,text='Source'); rf=ttk.LabelFrame(pan,text='Current working version'); pan.add(lf,weight=1); pan.add(rf,weight=1); self.left_table=MapMatrix(lf); self.left_table.pack(fill='both',expand=True); self.right_table=MapMatrix(rf); self.right_table.pack(fill='both',expand=True)
++        pan2=ttk.Panedwindow(self.p2_tab,orient='horizontal'); pan2.pack(fill='both',expand=True); l2=ttk.LabelFrame(pan2,text='Source'); r2=ttk.LabelFrame(pan2,text='Current'); pan2.add(l2,weight=1); pan2.add(r2,weight=1); self.left2=PlotCanvas(l2,'2d'); self.right2=PlotCanvas(r2,'2d'); self.left2.pack(fill='both',expand=True); self.right2.pack(fill='both',expand=True)
++        pan3=ttk.Panedwindow(self.p3_tab,orient='horizontal'); pan3.pack(fill='both',expand=True); l3=ttk.LabelFrame(pan3,text='Source'); r3=ttk.LabelFrame(pan3,text='Current'); pan3.add(l3,weight=1); pan3.add(r3,weight=1); self.left3=PlotCanvas(l3,'3d'); self.right3=PlotCanvas(r3,'3d'); self.left3.pack(fill='both',expand=True); self.right3.pack(fill='both',expand=True)
++        self.reload_options(m)
++    def reload_options(self,m=None):
++        p=self.app.project
++        if not p:return
++        sources=['Ori']+[x for x in p.versions.keys() if x!=p.current_version]
++        if self.app.compare is not None and len(self.app.compare)==len(p.working):sources.append('Compare BIN')
++        self.source_combo['values']=sources
++        if self.source_var.get() not in sources:self.source_var.set(sources[0])
++        self.map_lookup={f'{x.uid} — {x.name}':x for x in self.app.maps}; self.map_combo['values']=list(self.map_lookup)
++        target=m or self.app.current_map or (self.app.maps[0] if self.app.maps else None)
++        if target:
++            key=next((k for k,v in self.map_lookup.items() if v.uid==target.uid),None)
++            if key:self.map_var.set(key)
++        self.refresh()
++    def map(self):return self.map_lookup.get(self.map_var.get())
++    def source_data(self):
++        if self.source_var.get()=='Compare BIN':return bytearray(self.app.compare)
++        return self.app.project.version_data(self.source_var.get())
++    def refresh(self):
++        if not self.app.project:return
++        m=self.map();
++        if not m:return
++        try:src=self.source_data()
++        except Exception as e:self.summary_var.set(str(e));return
++        cur=self.app.data; changed=[i for i,(a,b) in enumerate(zip(read_map(cur,m),read_map(src,m))) if a!=b]
++        self.left_table.render(src,m,self.app.eng_var.get()=='Engineering',False,compare_data=cur); self.right_table.render(cur,m,self.app.eng_var.get()=='Engineering',False,compare_data=src)
++        self.left2.set_map(src,m,compare_data=cur); self.right2.set_map(cur,m,compare_data=src); self.left3.set_map(src,m,compare_data=cur); self.right3.set_map(cur,m,compare_data=src)
++        self.summary_var.set(f'{m.uid} • {self.source_var.get()} vs {self.app.project.current_version} • {len(changed)}/{m.count} changed cells • yellow/red markers = differences')
++    def select_changed(self):
++        m=self.map();
++        if not m:return
++        src=self.source_data(); cur=self.app.data; idx=[i for i,(a,b) in enumerate(zip(read_map(cur,m),read_map(src,m))) if a!=b]; self.right_table.set_selected(idx); self.left_table.set_selected(idx)
++    def _selected(self):
++        idx=self.right_table.selected_indices()
++        if not idx:messagebox.showinfo('Compare Workspace','Select cells in the Current table, or use Select all changed.',parent=self)
++        return idx
++    def copy_selected(self):
++        m=self.map(); idx=self._selected()
++        if not m or not idx:return
++        srcvals=read_map(self.source_data(),m); self.app.apply_map_values_for(m,{i:srcvals[i] for i in idx},f'{m.uid} copy {self.source_var.get()} → current ({len(idx)} cells)'); self.refresh()
++    def revert_selected(self):
++        m=self.map(); idx=self._selected()
++        if not m or not idx:return
++        vals=read_map(self.app.original,m); self.app.apply_map_values_for(m,{i:vals[i] for i in idx},f'{m.uid} revert selected to Ori ({len(idx)} cells)'); self.refresh()
++
+ class ClassicApp(tk.Tk):
+     def __init__(self):
+         super().__init__(); self.title(APP_TITLE); self.geometry('1540x940'); self.minsize(1120,700)
+-        self.project=None; self.compare=None; self.maps=native_rev15_catalog(); self.native_maps={m.uid:m for m in self.maps}; self.current_map=None; self.tree_kind={}; self.map_iids={}; self.candidates=[]; self.transpose=False; self.detached_windows=[]
++        self.project=None; self.compare=None; self.maps=native_rev15_catalog(); self.native_maps={m.uid:m for m in self.maps}; self.current_map=None; self.tree_kind={}; self.map_iids={}; self.candidates=[]; self.map_candidates=[]; self.transpose=False; self.detached_windows=[]; self.compare_windows=[]
+         self.bits_var=tk.StringVar(value='16'); self.signed_var=tk.BooleanVar(value=False); self.radix_var=tk.StringVar(value='DEC'); self.endian_var=tk.StringVar(value='BE'); self.eng_var=tk.StringVar(value='Engineering'); self.addr_var=tk.StringVar(value='0x1F0000'); self.finder_width_var=tk.StringVar(value='16'); self.version_var=tk.StringVar(value='Working'); self.search_var=tk.StringVar(); self.finder_sel_var=tk.StringVar(value='No raw selection')
+         self._style(); self._menu(); self._ui(); self._bindings(); self._rebuild_tree(); self._status('Open a 2 MiB MM8GMC BIN or a MarelliCal project.')
+     @property
+@@ -225,8 +305,8 @@
+         for label,idx in [('Data / Hexdump',0),('2D Finder',1),('Map table',2),('2D Map',3),('3D Map',4),('Differences',5)]:v.add_command(label=label,command=lambda i=idx:self.nb.select(i))
+         v.add_separator(); v.add_command(label='Transpose map display',command=self.toggle_transpose)
+         p=tk.Menu(m,tearoff=0); m.add_cascade(label='Project',menu=p); p.add_command(label='Properties…',command=self.project_properties); p.add_command(label='New version…',command=self.new_version); p.add_command(label='Save version snapshot',command=self.save_version); p.add_command(label='Delete current version',command=self.delete_version); p.add_separator(); p.add_command(label='Add bookmark at current address…',command=self.add_bookmark)
+-        mp=tk.Menu(m,tearoff=0); m.add_cascade(label='Map',menu=mp); mp.add_command(label='Properties…',command=self.map_properties); mp.add_command(label='Create map at current address…',command=self.create_map); mp.add_command(label='Create map from 2D Finder selection…',command=self.create_map_from_finder_selection); mp.add_command(label='Open detached map window',command=self.detach_current_map); mp.add_separator(); mp.add_command(label='Find parallel maps',command=self.find_parallel); mp.add_command(label='Find monotonic axis candidates',command=self.scan_axes); mp.add_command(label='Transpose display',command=self.toggle_transpose)
+-        t=tk.Menu(m,tearoff=0); m.add_cascade(label='Tools',menu=t); t.add_command(label='Verify checksum',command=self.verify_checksum); t.add_command(label='Correct checksum',command=self.correct_checksum); t.add_command(label='Mask Rear O2 + Catalyst DTCs',command=self.mask_dtc); t.add_separator(); t.add_command(label='Compare current vs Ori',command=self.refresh_differences); t.add_command(label='Reload native REV15 54-map catalog',command=self.reload_native)
++        mp=tk.Menu(m,tearoff=0); m.add_cascade(label='Map',menu=mp); mp.add_command(label='Properties…',command=self.map_properties); mp.add_command(label='Create map at current address…',command=self.create_map); mp.add_command(label='Create map from 2D Finder selection…',command=self.create_map_from_finder_selection); mp.add_command(label='Assign Finder selection as X axis',command=lambda:self.assign_finder_axis('x')); mp.add_command(label='Assign Finder selection as Y axis',command=lambda:self.assign_finder_axis('y')); mp.add_command(label='Open detached map window',command=self.detach_current_map); mp.add_separator(); mp.add_command(label='Find exact / similar parallel maps',command=self.find_parallel); mp.add_command(label='Find monotonic axis candidates',command=self.scan_axes); mp.add_command(label='Scan likely map patterns',command=self.scan_maps); mp.add_command(label='Open comparison workspace',command=self.open_compare_workspace); mp.add_command(label='Transpose display',command=self.toggle_transpose)
++        t=tk.Menu(m,tearoff=0); m.add_cascade(label='Tools',menu=t); t.add_command(label='Verify checksum',command=self.verify_checksum); t.add_command(label='Correct checksum',command=self.correct_checksum); t.add_command(label='Mask Rear O2 + Catalyst DTCs',command=self.mask_dtc); t.add_separator(); t.add_command(label='Compare current vs Ori',command=self.refresh_differences); t.add_command(label='Open side-by-side comparison workspace',command=self.open_compare_workspace); t.add_command(label='Scan likely map patterns',command=self.scan_maps); t.add_command(label='Reload native REV15 54-map catalog',command=self.reload_native)
+         h=tk.Menu(m,tearoff=0); m.add_cascade(label='Help',menu=h); h.add_command(label='Expert Desktop workflow',command=self.show_workflow); h.add_command(label='About',command=lambda:messagebox.showinfo('About',APP_TITLE+'\nMM8GMC native REV15 / 54-map workspace'))
+     def _toolbar_button(self,parent,text,cmd):ttk.Button(parent,text=text,style='Tool.TButton',command=cmd).pack(side='left',padx=1)
+     def _ui(self):
+@@ -252,9 +332,9 @@
+         for frame,title in [(self.data_tab,'Data / Hexdump'),(self.finder_tab,'2D Finder'),(self.map_tab,'Map / Text'),(self.plot2_tab,'2D Map'),(self.plot3_tab,'3D Map'),(self.diff_tab,'Differences')]:self.nb.add(frame,text=title)
+         dbar=ttk.Frame(self.data_tab); dbar.pack(fill='x'); ttk.Button(dbar,text='Edit value @ address',command=self.edit_data_value).pack(side='left',padx=2,pady=2); ttk.Button(dbar,text='Bookmark',command=self.add_bookmark).pack(side='left'); ttk.Button(dbar,text='Create map here',command=self.create_map).pack(side='left'); ttk.Button(dbar,text='Scan axes',command=self.scan_axes).pack(side='left')
+         self.data_text=tk.Text(self.data_tab,font=('Consolas',10),wrap='none',undo=False); dx=ttk.Scrollbar(self.data_tab,orient='horizontal',command=self.data_text.xview); dy=ttk.Scrollbar(self.data_tab,orient='vertical',command=self.data_text.yview); self.data_text.configure(xscrollcommand=dx.set,yscrollcommand=dy.set); self.data_text.pack(fill='both',expand=True); dx.pack(fill='x');
+-        fbar=ttk.Frame(self.finder_tab); fbar.pack(fill='x'); ttk.Label(fbar,text='Row width').pack(side='left',padx=(4,2)); fw=ttk.Spinbox(fbar,from_=4,to=64,textvariable=self.finder_width_var,width=5,command=lambda:self.raw_finder.redraw()); fw.pack(side='left'); fw.bind('<Return>',lambda e:self.raw_finder.redraw()); ttk.Button(fbar,text='Width −',command=lambda:self.change_finder_width(-1)).pack(side='left',padx=2); ttk.Button(fbar,text='Width +',command=lambda:self.change_finder_width(1)).pack(side='left'); ttk.Button(fbar,text='← Page',command=lambda:self.move_finder_page(-1)).pack(side='left',padx=(10,2)); ttk.Button(fbar,text='Page →',command=lambda:self.move_finder_page(1)).pack(side='left'); ttk.Button(fbar,text='Create map here',command=self.create_map).pack(side='left',padx=(10,2)); ttk.Button(fbar,text='Create map from selection',command=self.create_map_from_finder_selection).pack(side='left',padx=2); ttk.Label(fbar,textvariable=self.finder_sel_var).pack(side='right',padx=8); self.raw_finder=RawFinderCanvas(self.finder_tab,self); self.raw_finder.pack(fill='both',expand=True)
++        fbar=ttk.Frame(self.finder_tab); fbar.pack(fill='x'); ttk.Label(fbar,text='Row width').pack(side='left',padx=(4,2)); fw=ttk.Spinbox(fbar,from_=4,to=64,textvariable=self.finder_width_var,width=5,command=lambda:self.raw_finder.redraw()); fw.pack(side='left'); fw.bind('<Return>',lambda e:self.raw_finder.redraw()); ttk.Button(fbar,text='Width −',command=lambda:self.change_finder_width(-1)).pack(side='left',padx=2); ttk.Button(fbar,text='Width +',command=lambda:self.change_finder_width(1)).pack(side='left'); ttk.Button(fbar,text='← Page',command=lambda:self.move_finder_page(-1)).pack(side='left',padx=(10,2)); ttk.Button(fbar,text='Page →',command=lambda:self.move_finder_page(1)).pack(side='left'); ttk.Button(fbar,text='Create map here',command=self.create_map).pack(side='left',padx=(10,2)); ttk.Button(fbar,text='Create map from selection',command=self.create_map_from_finder_selection).pack(side='left',padx=2); ttk.Button(fbar,text='Set X axis',command=lambda:self.assign_finder_axis('x')).pack(side='left',padx=2); ttk.Button(fbar,text='Set Y axis',command=lambda:self.assign_finder_axis('y')).pack(side='left',padx=2); ttk.Label(fbar,textvariable=self.finder_sel_var).pack(side='right',padx=8); self.raw_finder=RawFinderCanvas(self.finder_tab,self); self.raw_finder.pack(fill='both',expand=True)
+         mbar=ttk.Frame(self.map_tab); mbar.pack(fill='x');
+-        for txt,cmd in [('Set',lambda:self.bulk_edit('set')),('+Raw',lambda:self.bulk_edit('add')),('%',lambda:self.bulk_edit('percent')),('×',lambda:self.bulk_edit('multiply')),('Properties',self.map_properties),('Detach',self.detach_current_map),('Parallel',self.find_parallel),('Transpose',self.toggle_transpose)]:ttk.Button(mbar,text=txt,command=cmd).pack(side='left',padx=1,pady=2)
++        for txt,cmd in [('Set',lambda:self.bulk_edit('set')),('+Raw',lambda:self.bulk_edit('add')),('%',lambda:self.bulk_edit('percent')),('×',lambda:self.bulk_edit('multiply')),('Properties',self.map_properties),('Detach',self.detach_current_map),('Parallel/Similar',self.find_parallel),('Compare',self.open_compare_workspace),('Transpose',self.toggle_transpose)]:ttk.Button(mbar,text=txt,command=cmd).pack(side='left',padx=1,pady=2)
+         ttk.Label(mbar,text='Display').pack(side='left',padx=(10,2)); eng=ttk.Combobox(mbar,textvariable=self.eng_var,values=('Engineering','Raw'),state='readonly',width=12); eng.pack(side='left'); eng.bind('<<ComboboxSelected>>',lambda e:self.refresh_map())
+         self.matrix=MapMatrix(self.map_tab,on_edit=self.edit_map_cell); self.matrix.pack(fill='both',expand=True)
+         self.plot2=PlotCanvas(self.plot2_tab,'2d'); self.plot2.pack(fill='both',expand=True); self.plot3=PlotCanvas(self.plot3_tab,'3d'); self.plot3.pack(fill='both',expand=True)
+@@ -277,7 +357,7 @@
+     def open_bin(self):
+         p=filedialog.askopenfilename(filetypes=[('BIN/ROM','*.bin *.Bin *.rom'),('All files','*.*')]);
+         if not p:return
+-        b=Path(p).read_bytes(); self.project=ProjectModel(b,source_path=Path(p),name=Path(p).stem); self.maps=native_rev15_catalog(); self.compare=None; self.candidates=[]; self.current_map=None; self._apply_project_customizations(); self._update_version_combo(); self.addr_var.set('0x1F0000'); self.refresh_all(); self._status(f'Project created from {Path(p).name} • native maps {len(self.maps)}')
++        b=Path(p).read_bytes(); self.project=ProjectModel(b,source_path=Path(p),name=Path(p).stem); self.maps=native_rev15_catalog(); self.compare=None; self.candidates=[]; self.map_candidates=[]; self.current_map=None; self._apply_project_customizations(); self._update_version_combo(); self.addr_var.set('0x1F0000'); self.refresh_all(); self._status(f'Project created from {Path(p).name} • native maps {len(self.maps)}')
+     def open_project(self):
+         p=filedialog.askopenfilename(filetypes=[('MarelliCal project','*.mcalproj'),('JSON','*.json'),('All','*.*')]);
+         if not p:return
+@@ -369,6 +449,9 @@
+         candroot=self.tree.insert(root,'end',text=f'Potential / Axis candidates ({len(self.candidates)})',open=False); self.tree_kind[candroot]=('folder',None)
+         for x in self.candidates[:250]:
+             iid=self.tree.insert(candroot,'end',text=f'Axis {x.direction} • {x.count} words • {x.minimum}..{x.maximum}',values=(f'0x{x.address:X}',f'{x.count}×1','')); self.tree_kind[iid]=('candidate',x)
++        mapcandroot=self.tree.insert(root,'end',text=f'Potential / Map candidates ({len(self.map_candidates)})',open=False); self.tree_kind[mapcandroot]=('folder',None)
++        for x in self.map_candidates[:200]:
++            iid=self.tree.insert(mapcandroot,'end',text=f'Likely {x.rows}×{x.cols} • score {x.score:.1f}',values=(f'0x{x.address:X}',f'{x.rows}×{x.cols}','?')); self.tree_kind[iid]=('mapcandidate',x)
+         bmroot=self.tree.insert(root,'end',text=f'Bookmarks ({len(self.project.bookmarks) if self.project else 0})',open=False); self.tree_kind[bmroot]=('folder',None)
+         if self.project:
+             for name,a in self.project.bookmarks.items():
+@@ -379,6 +462,7 @@
+         kind,obj=self.tree_kind.get(s[0],(None,None))
+         if kind=='map':self.show_map(obj)
+         elif kind=='candidate':self._inspect_candidate(obj)
++        elif kind=='mapcandidate':self._inspect_map_candidate(obj)
+         elif kind=='bookmark':self.props.delete('1.0','end'); self.props.insert('end',f'Bookmark\n{obj[0]}\n0x{obj[1]:X}')
+         elif kind=='version':self.props.delete('1.0','end'); self.props.insert('end',f'Version: {obj}\nDouble-click to switch.')
+     def tree_double(self,e=None):
+@@ -388,6 +472,7 @@
+         if kind=='map':self.show_map(obj);self.nb.select(self.map_tab)
+         elif kind=='version':self.version_var.set(obj);self.switch_version()
+         elif kind=='candidate':self.goto(obj.address)
++        elif kind=='mapcandidate':self.goto(obj.address)
+         elif kind=='bookmark':self.goto(obj[1])
+     def tree_context(self,e):
+         iid=self.tree.identify_row(e.y); 
+@@ -395,6 +480,7 @@
+         self.tree.selection_set(iid); kind,obj=self.tree_kind.get(iid,(None,None)); menu=tk.Menu(self,tearoff=0)
+         if kind=='map':menu.add_command(label='Open map',command=lambda:self.show_map(obj)); menu.add_command(label='Open detached window',command=lambda:(self.show_map(obj),self.detach_current_map())); menu.add_command(label='Properties…',command=self.map_properties); menu.add_command(label='Find parallel maps',command=self.find_parallel); menu.add_command(label='Bookmark map address',command=lambda:self.add_bookmark(obj.address,obj.name))
+         elif kind=='candidate':menu.add_command(label='Go to address',command=lambda:self.goto(obj.address)); menu.add_command(label='Create map here…',command=lambda:self.create_map(obj.address,obj.count,1))
++        elif kind=='mapcandidate':menu.add_command(label='Go to address',command=lambda:self.goto(obj.address)); menu.add_command(label='Create candidate map…',command=lambda:self.create_map(obj.address,obj.cols,obj.rows,bits=obj.bits,signed=obj.signed,byte_order='big',source_note='Structural map scanner candidate'))
+         elif kind=='bookmark':menu.add_command(label='Go to address',command=lambda:self.goto(obj[1])); menu.add_command(label='Delete bookmark',command=lambda:self.delete_bookmark(obj[0]))
+         if menu.index('end') is not None:menu.tk_popup(e.x_root,e.y_root)
+     def show_map(self,m):
+@@ -404,7 +490,7 @@
+     def _inspect_candidate(self,x):self.props.delete('1.0','end'); self.props.insert('end',f'Monotonic axis candidate\n\nAddress: 0x{x.address:X}\nCount: {x.count}\nDirection: {x.direction}\nRange: {x.minimum} .. {x.maximum}\nScore: {x.score:.2f}\n\nCandidate detection is structural only; it does not assign ECU semantics.')
+     def refresh_map(self):
+         if not self.project or not self.current_map:return
+-        self.matrix.render(self.data,self.current_map,self.eng_var.get()=='Engineering',self.transpose); self.plot2.set_map(self.data,self.current_map); self.plot3.set_map(self.data,self.current_map); [w.refresh() for w in list(self.detached_windows) if w.winfo_exists()]
++        self.matrix.render(self.data,self.current_map,self.eng_var.get()=='Engineering',self.transpose); self.plot2.set_map(self.data,self.current_map); self.plot3.set_map(self.data,self.current_map); [w.refresh() for w in list(self.detached_windows) if w.winfo_exists()]; [w.refresh() for w in list(self.compare_windows) if w.winfo_exists()]
+     def goto(self,a):self.addr_var.set(f'0x{int(a):X}');self.refresh_data_view();self.nb.select(self.data_tab)
+     def goto_address(self):self.goto(self._current_addr())
+     def refresh_data_view(self):
+@@ -449,6 +535,23 @@
+         if not sel.get('clean_rect'):
+             messagebox.showinfo('Selection geometry','This continuous byte span does not align to complete Finder rows. MarelliCal will prefill it as a 1×N contiguous map rather than inventing a row stride. You can change geometry manually after validating the structure.')
+         self.create_map(sel['address'],sel['cols'],sel['rows'],bits=sel['bits'],signed=sel['signed'],byte_order=sel['byte_order'],source_note='2D Finder selection')
++    def _store_map_override(self,m):
++        if not self.project:return
++        self.project.property_overrides[m.uid]={'name':m.name,'category':m.category,'address':m.address,'rows':m.rows,'cols':m.cols,'bits':m.bits,'signed':m.signed,'byte_order':m.byte_order,'editable_policy':m.editable_policy,'units':m.units,'equation':m.equation,'description':m.description,'x':asdict(m.x),'y':asdict(m.y)}
++    def assign_finder_axis(self,which):
++        if not self.project or not self.current_map:
++            messagebox.showinfo('Assign axis','Open/select a map first, then drag-select its axis values in 2D Finder.');return
++        sel=self.raw_finder.selection() if hasattr(self,'raw_finder') else None
++        if not sel:
++            messagebox.showinfo('Assign axis','Drag-select the raw axis values in 2D Finder first.');return
++        m=self.current_map; expected=m.cols if which=='x' else m.rows
++        if sel['count']!=expected:
++            messagebox.showwarning('Axis length mismatch',f'{which.upper()} axis for {m.uid} requires exactly {expected} values, but the Finder selection contains {sel["count"]}.\n\nSelect the exact axis span; MarelliCal will not invent/truncate axis geometry.');return
++        a=m.x if which=='x' else m.y
++        a.address=sel['address']; a.count=expected; a.bits=sel['bits']; a.signed=sel['signed']; a.byte_order=sel['byte_order']; a.labels=[]
++        if not a.units:a.units='RAW axis'
++        if not a.equation:a.equation='X'
++        self._store_map_override(m); self._inspect_map(m); self.refresh_map(); self._rebuild_tree(); self._status(f'{m.uid} {which.upper()} axis assigned to 0x{a.address:X} ({expected} values, {"S" if a.signed else "U"}{a.bits} {a.byte_order.upper()})')
+     def detach_current_map(self):
+         if not self.project or not self.current_map:return
+         w=DetachedMapWindow(self,self.current_map); self.detached_windows.append(w); self._status(f'Detached {self.current_map.uid} into a separate map window')
+@@ -469,11 +572,17 @@
+         v=simpledialog.askinteger('Edit map cell',f'{m.name}\nCell {index}\nOld raw: {old}\nEngineering: {engineer(old,m.equation)}\nNew raw integer:')
+         if v is None:return
+         self.apply_map_values({index:clamp_raw(v,m.bits,m.signed)},f'{m.uid} cell {index}')
+-    def apply_map_values(self,values:dict[int,int],label:str):
+-        m=self.current_map; step=m.bits//8; writes=[]
++    def apply_map_values_for(self,m,values:dict[int,int],label:str):
++        if not self.project or not m:return
++        if m.editable_policy=='import_review':messagebox.showwarning('Definition review required','Review this imported definition before writing.');return
++        if 'warn' in m.editable_policy and not messagebox.askyesno('Research / protected map','This definition carries an evidence warning. Continue with expert raw edit?'):return
++        step=m.bits//8; writes=[]
+         for i,v in values.items():
+-            raw=int(v).to_bytes(step,m.byte_order,signed=m.signed); a=m.address+i*step; writes.extend((a+j,b) for j,b in enumerate(raw))
++            if not 0<=int(i)<m.count:continue
++            raw=int(v).to_bytes(step,m.byte_order,signed=m.signed); a=m.address+int(i)*step; writes.extend((a+j,b) for j,b in enumerate(raw))
+         self.project.patch_bytes(label,writes); self.after_edit()
++    def apply_map_values(self,values:dict[int,int],label:str):
++        self.apply_map_values_for(self.current_map,values,label)
+     def bulk_edit(self,mode):
+         if not self.project or not self.current_map:return
+         if self.current_map.editable_policy=='import_review': messagebox.showwarning('Definition review required','Review this imported definition in Map Properties and set Edit policy to expert_raw before writing.'); return
+@@ -488,7 +597,7 @@
+             new=val if mode=='set' else old+val if mode=='add' else old*(1+val/100) if mode=='percent' else old*val
+             out[i]=clamp_raw(round(new),m.bits,m.signed)
+         self.apply_map_values(out,f'{m.uid} {mode} {val:g} ({len(idx)} cells)')
+-    def after_edit(self):self._update_target();self._rebuild_tree();self.refresh_map();self.refresh_data_view();self.refresh_differences();self._status('Working copy modified • checksum may require correction')
++    def after_edit(self):self._update_target();self._rebuild_tree();self.refresh_map();self.refresh_data_view();self.refresh_differences();[w.refresh() for w in list(self.compare_windows) if w.winfo_exists()];self._status('Working copy modified • checksum may require correction')
+     def undo(self):
+         if not self.project:return
+         lab=self.project.undo();
+@@ -537,13 +646,36 @@
+             if m:self.show_map(m)
+     def find_parallel(self):
+         if not self.project or not self.current_map:return
+-        m=self.current_map; hits=find_parallel_blocks(self.data,m.address,m.byte_len,100); win=tk.Toplevel(self);win.title('Parallel / identical raw blocks');win.geometry('520x420');ttk.Label(win,text=f'{m.uid} {m.name}\nExact {m.byte_len}-byte block matches elsewhere in the file:').pack(anchor='w',padx=8,pady=6);lb=tk.Listbox(win,font=('Consolas',10));lb.pack(fill='both',expand=True,padx=8,pady=4)
+-        for a in hits:lb.insert('end',f'0x{a:06X}')
+-        if not hits:lb.insert('end','No exact parallel blocks found.')
+-        def go(e=None):
+-            s=lb.curselection();
+-            if s and hits:self.goto(hits[s[0]]);win.destroy()
+-        lb.bind('<Double-1>',go);ttk.Button(win,text='Go to selected',command=go).pack(pady=6)
++        m=self.current_map; self._status(f'Searching exact and structurally similar {m.rows}×{m.cols} blocks…'); self.update_idletasks()
++        exact=find_parallel_blocks(self.data,m.address,m.byte_len,100)
++        try:similar=find_similar_blocks(self.data,m.address,m.count,m.bits,m.signed,m.byte_order,0x1C0000,0x200000,.90,60)
++        except Exception as e:similar=[]; self._status(f'Similarity search error: {e}')
++        win=tk.Toplevel(self);win.title('Parallel / Similar Maps');win.geometry('820x570'); nb=ttk.Notebook(win);nb.pack(fill='both',expand=True,padx=6,pady=6); exf=ttk.Frame(nb); simf=ttk.Frame(nb);nb.add(exf,text=f'Exact ({len(exact)})');nb.add(simf,text=f'Similar ({len(similar)})')
++        ttk.Label(exf,text=f'{m.uid} {m.name}\nExact {m.byte_len}-byte raw block matches elsewhere in the file.').pack(anchor='w',padx=8,pady=6); exlb=tk.Listbox(exf,font=('Consolas',10));exlb.pack(fill='both',expand=True,padx=8,pady=4)
++        for a in exact:exlb.insert('end',f'0x{a:06X}')
++        if not exact:exlb.insert('end','No exact parallel blocks found.')
++        ttk.Label(simf,text='Structural similarity uses same-length raw values, correlation and an affine fit. It does NOT prove identical ECU function.').pack(anchor='w',padx=8,pady=6); tree=ttk.Treeview(simf,columns=('corr','scale','offset','rmse','score'),show='tree headings');tree.heading('#0',text='Address');
++        for c,w in [('corr',80),('scale',80),('offset',90),('rmse',90),('score',80)]:tree.heading(c,text=c.title());tree.column(c,width=w,anchor='e')
++        tree.pack(fill='both',expand=True,padx=8,pady=4)
++        for x in similar:tree.insert('', 'end', text=f'0x{x.address:06X}',values=(f'{x.correlation:.4f}',f'{x.scale:.4g}',f'{x.offset:.4g}',f'{x.rmse:.4g}',f'{x.score:.1f}'))
++        def go_exact(e=None):
++            ss=exlb.curselection();
++            if ss and exact:self.goto(exact[ss[0]]);win.destroy()
++        def go_sim(e=None):
++            ss=tree.selection();
++            if not ss:return
++            try:a=int(tree.item(ss[0],'text'),16);self.goto(a);win.destroy()
++            except:pass
++        exlb.bind('<Double-1>',go_exact);tree.bind('<Double-1>',go_sim); self._status(f'Parallel search complete: {len(exact)} exact, {len(similar)} structurally similar candidates')
++    def scan_maps(self):
++        if not self.project:return
++        self._status('Scanning calibration region for ranked map-pattern candidates…'); self.update_idletasks()
++        try:self.map_candidates=find_map_candidates(self.data,0x1C0000,0x200000,max_results=200)
++        except Exception as e:messagebox.showerror('Map scanner',str(e));return
++        self._rebuild_tree(); self._status(f'Map-pattern scan complete: {len(self.map_candidates)} structural candidates. No ECU semantics assigned.')
++    def open_compare_workspace(self):
++        if not self.project:return
++        w=CompareWorkspace(self,self.current_map); self.compare_windows.append(w); self._status('Opened side-by-side version comparison workspace')
+     def scan_axes(self):
+         if not self.project:return
+         self._status('Scanning calibration area for monotonic axis candidates…');self.update_idletasks();self.candidates=find_axis_candidates(self.data,0x1C0000,0x200000,min_count=6,max_count=32,max_results=250);self._rebuild_tree();self._status(f'Axis candidate scan complete: {len(self.candidates)} structural candidates. No semantics assigned.')
+@@ -572,7 +704,7 @@
+                 m.x.address=int(fields['X axis address'].get(),0) if fields['X axis address'].get().strip() else None; m.x.count=m.cols; m.x.units=fields['X axis units'].get(); m.x.equation=fields['X axis equation'].get(); m.x.byte_order=m.byte_order
+                 m.y.address=int(fields['Y axis address'].get(),0) if fields['Y axis address'].get().strip() else None; m.y.count=m.rows; m.y.units=fields['Y axis units'].get(); m.y.equation=fields['Y axis equation'].get(); m.y.byte_order=m.byte_order
+                 if m.address+m.byte_len>len(self.data):raise ValueError('map exceeds image')
+-                self.project.property_overrides[old_uid]={'name':m.name,'category':m.category,'address':m.address,'rows':m.rows,'cols':m.cols,'bits':m.bits,'signed':m.signed,'byte_order':m.byte_order,'editable_policy':m.editable_policy,'units':m.units,'equation':m.equation,'description':m.description,'x':asdict(m.x),'y':asdict(m.y)};self._rebuild_tree();self.show_map(m);top.destroy()
++                self._store_map_override(m); self._rebuild_tree();self.show_map(m);top.destroy()
+             except Exception as e:messagebox.showerror('Properties',str(e),parent=top)
+         ttk.Button(top,text='Apply project-local properties',command=save).grid(row=len(defaults),column=1,sticky='e',padx=6,pady=10)
+     def toggle_transpose(self):self.transpose=not self.transpose;self.refresh_map();self._status('Map display transposed' if self.transpose else 'Map display normal')
+@@ -609,6 +741,6 @@
+         try:self.project.delete_version(n);self._update_version_combo();self.refresh_all()
+         except Exception as e:messagebox.showerror('Version',str(e))
+     def show_workflow(self):
+-        messagebox.showinfo('Expert Desktop workflow','Playlist-inspired workflow:\n\n1. Open BIN / project and keep Ori immutable.\n2. Choose 8/16/32-bit, signed/unsigned, decimal/hex and endian in Data view.\n3. Use 2D Finder and change row width until raw structures align. Drag-select a raw span, then Create map from selection (Ctrl+M) to prefill address/geometry/type.\n4. Create/rename maps and document axes/units in Properties, or import reviewable ASAP2/A2L CHARACTERISTIC definitions.\n5. Find exact parallel map blocks and detach maps into separate Table/2D/3D windows for side-by-side work.\n6. Edit selected map cells with Set, +Raw, %, or multiply. Imported review-required definitions remain locked until explicitly reviewed.\n7. Save tune versions and compare current vs Ori or another BIN.\n8. Verify/correct checksum before exporting.\n\nStructural candidate detection never assigns ECU semantics automatically.')
++        messagebox.showinfo('Expert Workflow','WinOLS-inspired workflow:\n\n1. Open BIN/project and keep Ori immutable.\n2. Choose 8/16/32-bit, signedness, decimal/hex and endian.\n3. Use 2D Finder to align raw structures. Drag-select a data block and create a map, or select exactly the current map row/column count and assign it directly as X/Y axis.\n4. Run Axis Scan or Map Pattern Scan to rank structural candidates; candidate search never assigns engine semantics.\n5. Use Parallel/Similar to find byte-identical or shape-correlated calibration relatives.\n6. Define/review map geometry, axes, units and scaling; imported review-required objects remain locked.\n7. Use Compare Workspace for Ori/saved-version/external-BIN side-by-side Table/2D/3D comparison. Yellow/red markers show changes; selectively copy source cells or revert cells to Ori.\n8. Save versions, verify/correct checksum, then export.\n\nThe shared MM8GMC evidence/write-policy rules remain authoritative.')
+ 
+ if __name__=='__main__':ClassicApp().mainloop()
+diff -ruN '--exclude=*.png' '--exclude=SOURCE_MANIFEST.json' '--exclude=PATCH_FROM_v1_8_0.patch' '--exclude=PATCH_FROM_v1_7_2.patch' '--exclude=__pycache__' /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/classic/map_scanner.py /mnt/data/MarelliCal_Classic_v1_8_2_work/src/classic/map_scanner.py
+--- /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/classic/map_scanner.py	2026-10-27 16:22:10.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_2_work/src/classic/map_scanner.py	2026-12-02 14:24:37.288462086 +0000
+@@ -1,5 +1,7 @@
+ from __future__ import annotations
+ from dataclasses import dataclass
++from math import sqrt
++import heapq
+ 
+ @dataclass
+ class AxisCandidate:
+@@ -10,6 +12,30 @@
+     direction:str
+     score:float
+ 
++@dataclass
++class MapCandidate:
++    address:int
++    rows:int
++    cols:int
++    bits:int
++    signed:bool
++    score:float
++    evidence:str
++
++    @property
++    def count(self): return self.rows*self.cols
++    @property
++    def byte_len(self): return self.count*(self.bits//8)
++
++@dataclass
++class SimilarBlock:
++    address:int
++    correlation:float
++    scale:float
++    offset:float
++    rmse:float
++    score:float
++
+ 
+ def find_parallel_blocks(data:bytes|bytearray,address:int,length:int,max_results:int=100)->list[int]:
+     if length<=0:return []
+@@ -75,3 +101,148 @@
+     if sc==0 and ec==width-1 and count%width==0:
+         return {'start_index':lo,'end_index':hi,'count':count,'rows':count//width,'cols':width,'clean_rect':True}
+     return {'start_index':lo,'end_index':hi,'count':count,'rows':1,'cols':count,'clean_rect':False}
++
++
++def _decode_sequence(data:bytes|bytearray,start:int,count:int,bits:int=16,signed:bool=False,byte_order:str='big')->list[int]:
++    step=bits//8
++    if start<0 or count<=0 or start+count*step>len(data): return []
++    order='little' if str(byte_order).lower().startswith('l') else 'big'
++    return [int.from_bytes(data[start+i*step:start+(i+1)*step],order,signed=signed) for i in range(count)]
++
++
++def _corr(a:list[float],b:list[float])->float:
++    if len(a)!=len(b) or len(a)<2:return 0.0
++    ma=sum(a)/len(a); mb=sum(b)/len(b)
++    va=sum((x-ma)**2 for x in a); vb=sum((x-mb)**2 for x in b)
++    if va<=0 or vb<=0:return 0.0
++    return sum((x-ma)*(y-mb) for x,y in zip(a,b))/sqrt(va*vb)
++
++
++def _affine_fit(x:list[float],y:list[float])->tuple[float,float,float]:
++    """Least-squares y ~= scale*x + offset and resulting RMSE."""
++    if len(x)!=len(y) or not x:return 1.0,0.0,float('inf')
++    mx=sum(x)/len(x); my=sum(y)/len(y); den=sum((v-mx)**2 for v in x)
++    scale=(sum((a-mx)*(b-my) for a,b in zip(x,y))/den) if den else 0.0
++    offset=my-scale*mx
++    rmse=sqrt(sum((scale*a+offset-b)**2 for a,b in zip(x,y))/len(x))
++    return scale,offset,rmse
++
++
++def find_similar_blocks(data:bytes|bytearray,address:int,count:int,bits:int=16,signed:bool=False,byte_order:str='big',start:int=0x1C0000,end:int=0x200000,min_correlation:float=.90,max_results:int=50)->list[SimilarBlock]:
++    """Find same-length blocks with a similar *shape*, not just identical bytes.
++
++    Search is structural only.  A high correlation means the sampled/full raw
++    values have a similar profile after an affine fit; it does not imply the
++    same ECU function.
++    """
++    step=max(1,bits//8); end=min(end,len(data)); start=max(0,start-(start%step))
++    target=_decode_sequence(data,address,count,bits,signed,byte_order)
++    if len(target)!=count or count<2:return []
++    if max(target)==min(target):
++        return [SimilarBlock(a,1.0,1.0,0.0,0.0,100.0) for a in find_parallel_blocks(data,address,count*step,max_results)]
++    sample_n=min(24,count)
++    idx=sorted(set(round(i*(count-1)/max(1,sample_n-1)) for i in range(sample_n)))
++    ts=[float(target[i]) for i in idx]
++    candidates=[]
++    last=end-count*step
++    # Keep a bounded heap of prefilter candidates so large maps remain responsive.
++    for a in range(start,last+1,step):
++        if a==address or not (a+count*step<=address or a>=address+count*step):continue
++        vals=[]; ok=True
++        for i in idx:
++            off=a+i*step
++            if off+step>end:ok=False;break
++            vals.append(float(int.from_bytes(data[off:off+step],'little' if str(byte_order).lower().startswith('l') else 'big',signed=signed)))
++        if not ok or max(vals)==min(vals):continue
++        c=_corr(ts,vals)
++        if c<min_correlation:continue
++        item=(c,a)
++        if len(candidates)<max_results*8:heapq.heappush(candidates,item)
++        elif c>candidates[0][0]:heapq.heapreplace(candidates,item)
++    out=[]
++    for sample_corr,a in sorted(candidates,reverse=True):
++        vals=[float(v) for v in _decode_sequence(data,a,count,bits,signed,byte_order)]
++        c=_corr([float(v) for v in target],vals)
++        if c<min_correlation:continue
++        scale,offset,rmse=_affine_fit([float(v) for v in target],vals)
++        rng=max(vals)-min(vals) or 1.0
++        score=100.0*c-max(0.0,min(25.0,25.0*rmse/rng))
++        out.append(SimilarBlock(a,c,scale,offset,rmse,score))
++    out.sort(key=lambda x:(-x.score,-x.correlation,x.address))
++    return out[:max_results]
++
++
++def _table_score(vals:list[int],rows:int,cols:int)->tuple[float,str]:
++    if not vals or len(vals)!=rows*cols:return 0.0,'invalid'
++    unique=len(set(vals)); rng=max(vals)-min(vals)
++    if unique<max(3,int(len(vals)*.06)) or rng<4:return 0.0,'constant/low range'
++    extremes=sum(1 for v in vals if v in (0,0xFFFF,0xFFFE)) / len(vals)
++    if extremes>.70:return 0.0,'padding-like'
++    diffs=[]
++    if cols>1:
++        for r in range(rows):
++            base=r*cols
++            diffs.extend(abs(vals[base+c]-vals[base+c-1]) for c in range(1,cols))
++    if rows>1:
++        for r in range(1,rows):
++            diffs.extend(abs(vals[r*cols+c]-vals[(r-1)*cols+c]) for c in range(cols))
++    mean_diff=(sum(diffs)/len(diffs)) if diffs else rng
++    smooth=max(0.0,1.0-min(1.0,mean_diff/(rng or 1)))
++    unique_ratio=min(1.0,unique/max(1,len(vals)))
++    score=25*smooth+8*unique_ratio+4*(1-extremes)+min(8,len(vals)/80)
++    return score,f'smooth={smooth:.2f}, unique={unique}/{len(vals)}, range={rng}'
++
++
++def find_map_candidates(data:bytes|bytearray,start:int=0x1C0000,end:int=0x200000,max_results:int=200)->list[MapCandidate]:
++    """Rank structural 1D/2D calibration candidates around monotonic axes.
++
++    The scanner intentionally does not assign ECU names or units.  It uses
++    monotonic axes, common calibration dimensions, proximity and table
++    smoothness to rank regions that deserve manual review.
++    """
++    end=min(end,len(data)); axes=find_axis_candidates(data,start,end,min_count=6,max_count=32,max_results=500)
++    common=(8,9,12,14,16,20,24)
++    seen={};
++    def add(addr,rows,cols,axis_bonus,evidence):
++        if rows<1 or cols<1 or rows*cols>1024:return
++        n=rows*cols; bl=n*2
++        if addr<start or addr+bl>end or addr&1:return
++        vals=_decode_sequence(data,addr,n,16,False,'big')
++        base,why=_table_score(vals,rows,cols)
++        if base<=0:return
++        geom_bonus=(5.0 if rows in common else -2.0)+(5.0 if cols in common else -2.0)
++        score=base+axis_bonus+geom_bonus
++        if max(vals)-min(vals)>60000:score-=4.0
++        key=(addr,rows,cols)
++        cand=MapCandidate(addr,rows,cols,16,False,score,evidence+'; '+why)
++        if key not in seen or seen[key].score<score:seen[key]=cand
++    # Axis-adjacent curves and tables.  Search both before and after because
++    # calibration packages use both layouts.
++    for ax in axes:
++        ax_end=ax.address+ax.count*2
++        for addr in (ax_end,ax.address-ax.count*2):
++            add(addr,1,ax.count,8.0,f'1D adjacent to {ax.count}-pt axis @0x{ax.address:X}')
++        for other_count in common:
++            n=ax.count*other_count; bl=n*2
++            for addr in (ax_end,ax.address-bl):
++                add(addr,other_count,ax.count,6.0,f'{ax.count}-pt axis @0x{ax.address:X}; common companion {other_count}')
++                add(addr,ax.count,other_count,5.5,f'{ax.count}-pt axis @0x{ax.address:X}; common companion {other_count} transposed')
++    # Closely located axis pairs are stronger evidence of a 2D table package.
++    by_addr=sorted(axes,key=lambda a:a.address)
++    for i,a in enumerate(by_addr):
++        for b in by_addr[i+1:i+24]:
++            distance=b.address-a.address
++            if distance>0x1000:break
++            for rows,cols in ((b.count,a.count),(a.count,b.count)):
++                bl=rows*cols*2; after=max(a.address+a.count*2,b.address+b.count*2); before=min(a.address,b.address)-bl
++                add(after,rows,cols,13.0,f'nearby axes {a.count}@0x{a.address:X} + {b.count}@0x{b.address:X}')
++                add(before,rows,cols,11.0,f'table before nearby axes {a.count}@0x{a.address:X} + {b.count}@0x{b.address:X}')
++    out=sorted(seen.values(),key=lambda x:(-x.score,x.address,x.rows*x.cols))
++    # Suppress near-duplicate hypotheses at exactly the same address by keeping
++    # the highest-ranked few geometries only.
++    counts={}; filtered=[]
++    for c in out:
++        if counts.get(c.address,0)>=3:continue
++        counts[c.address]=counts.get(c.address,0)+1; filtered.append(c)
++        if len(filtered)>=max_results:break
++    return filtered
+diff -ruN '--exclude=*.png' '--exclude=SOURCE_MANIFEST.json' '--exclude=PATCH_FROM_v1_8_0.patch' '--exclude=PATCH_FROM_v1_7_2.patch' '--exclude=__pycache__' /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/classic/project_model.py /mnt/data/MarelliCal_Classic_v1_8_2_work/src/classic/project_model.py
+--- /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/classic/project_model.py	2026-10-27 14:41:34.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_2_work/src/classic/project_model.py	2026-12-02 14:21:44.638373946 +0000
+@@ -116,6 +116,13 @@
+         self.versions.pop(name,None)
+         if self.current_version==name:self.switch_version('Working')
+ 
++    def version_data(self,name:str)->bytearray:
++        """Return a detached bytearray for Ori, Current, or a saved project version."""
++        if name in ('Current',self.current_version): return bytearray(self.working)
++        if name=='Ori': return bytearray(self.original)
++        if name in self.versions: return apply_runs(self.original,self.versions[name])
++        raise KeyError(name)
++
+     def to_json(self)->dict:
+         if self.current_version!='Ori': self.versions[self.current_version]=make_runs(self.original,self.working)
+         return {
+diff -ruN '--exclude=*.png' '--exclude=SOURCE_MANIFEST.json' '--exclude=PATCH_FROM_v1_8_0.patch' '--exclude=PATCH_FROM_v1_7_2.patch' '--exclude=__pycache__' /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/classic/tests/test_project_model.py /mnt/data/MarelliCal_Classic_v1_8_2_work/src/classic/tests/test_project_model.py
+--- /mnt/data/MarelliCal_Classic_v1_8_1_baseline/MarelliCal_Classic_v1_8_1/classic/tests/test_project_model.py	2026-10-27 16:24:18.000000000 +0000
++++ /mnt/data/MarelliCal_Classic_v1_8_2_work/src/classic/tests/test_project_model.py	2026-12-02 14:24:02.629823922 +0000
+@@ -28,3 +28,30 @@
+         got=find_axis_candidates(d,80,160,min_count=6,max_results=20); self.assertTrue(any(x.address in (98,100) for x in got))
+ 
+ if __name__=='__main__':unittest.main()
++
++class Workflow182Tests(unittest.TestCase):
++    def test_version_data_is_detached(self):
++        p=ProjectModel(bytes([0]*32)); p.patch_bytes('a',[(5,9)]); p.save_snapshot('TuneA'); p.create_version('TuneB',False)
++        self.assertEqual(p.version_data('Ori')[5],0); self.assertEqual(p.version_data('TuneA')[5],9); self.assertEqual(p.version_data('Current')[5],0)
++        x=p.version_data('TuneA'); x[5]=1; self.assertEqual(p.version_data('TuneA')[5],9)
++    def test_similarity_search_affine_pair(self):
++        d=bytearray(1024); a=[10,20,35,50,70,95,120,150]
++        b=[v*2+5 for v in a]
++        for i,v in enumerate(a):d[100+i*2:102+i*2]=v.to_bytes(2,'big')
++        for i,v in enumerate(b):d[400+i*2:402+i*2]=v.to_bytes(2,'big')
++        got=find_similar_blocks(d,100,len(a),16,False,'big',0,1024,.98,20)
++        hit=next(x for x in got if x.address==400)
++        self.assertGreater(hit.correlation,.999); self.assertAlmostEqual(hit.scale,2.0,places=4); self.assertAlmostEqual(hit.offset,5.0,places=4)
++    def test_map_candidate_scanner_synthetic(self):
++        d=bytearray(4096)
++        # x axis 8 values then a smooth 8x8 table adjacent to a second 8-value axis.
++        x=[100,200,300,400,500,600,700,800]; y=[1000,1500,2000,2500,3000,3500,4000,4500]
++        for i,v in enumerate(x):d[400+i*2:402+i*2]=v.to_bytes(2,'big')
++        for i,v in enumerate(y):d[416+i*2:418+i*2]=v.to_bytes(2,'big')
++        base=432
++        vals=[]
++        for r in range(8):
++            for c in range(8):vals.append(1000+r*80+c*12)
++        for i,v in enumerate(vals):d[base+i*2:base+i*2+2]=v.to_bytes(2,'big')
++        got=find_map_candidates(d,300,800,50)
++        self.assertTrue(any(x.address==base for x in got),[(x.address,x.rows,x.cols,x.score) for x in got[:10]])

@@ -1,0 +1,130 @@
+{
+  "file": "55236518 original(1).bin",
+  "bytes": 2097152,
+  "sha256": "5539154b80049ac1b288bcb9f6d00299304cb7c2ca2650397fb864a2fafef0bb",
+  "strict_target": true,
+  "checksum": {
+    "valid": true,
+    "stored": 65292,
+    "complement": 243,
+    "expected": 65292
+  },
+  "rev15": {
+    "0x5032": {
+      "name": "Injector inverse-flow scalar",
+      "values": [
+        5872
+      ]
+    },
+    "0x5033": {
+      "name": "Injector pressure-dependent opening addend",
+      "values": [
+        269,
+        269,
+        284,
+        286,
+        282,
+        274,
+        263,
+        237,
+        219,
+        201,
+        201,
+        201
+      ]
+    },
+    "0x5034": {
+      "name": "Injector flow vs pressure correction",
+      "values": [
+        30290,
+        30549,
+        30805,
+        31059,
+        31312,
+        31562,
+        31810,
+        32056,
+        32301,
+        32543,
+        32784,
+        33023,
+        33260,
+        33496,
+        33730,
+        33962
+      ]
+    },
+    "0x5035": {
+      "name": "Injector density compensation family",
+      "values": [
+        3328,
+        3353,
+        3378,
+        3402,
+        3428,
+        3451,
+        3476,
+        3500,
+        3524,
+        3536,
+        3554,
+        3570,
+        3594,
+        3617,
+        3684,
+        3993
+      ]
+    },
+    "0x5036": {
+      "name": "Injector additive voltage correction",
+      "values": [
+        850,
+        725,
+        500,
+        375,
+        250,
+        225,
+        175,
+        150,
+        150,
+        100,
+        70,
+        40,
+        0,
+        0,
+        -25,
+        -50
+      ]
+    },
+    "0x5037": {
+      "name": "Injector minimum electrical time family",
+      "values": [
+        500,
+        650,
+        650,
+        500,
+        650
+      ]
+    },
+    "0x5038": {
+      "name": "VVA / air-temperature reference candidate",
+      "values": [
+        40
+      ]
+    },
+    "0x5039": {
+      "name": "Empirical high-RPM calibration",
+      "values": [
+        6500
+      ]
+    }
+  },
+  "dtc": {
+    "P0420": "active",
+    "P0137": "active",
+    "P0138": "active",
+    "P0139": "active",
+    "P0140": "active",
+    "P0141": "active"
+  }
+}
