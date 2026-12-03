@@ -1,0 +1,32 @@
+{
+  "product": "MarelliCal 8GM",
+  "version": "0.1.0",
+  "milestone": "Step 1 - complete patched ZedSuite source tree",
+  "status": "PASS",
+  "upstream_archive": "ZedSuite-master.zip",
+  "upstream_metadata_version": "1.2.4",
+  "intended_upstream_commit": "8c2fa7de9664f7d0c6a68cf33708bde958579b8f",
+  "exact_commit_proven_from_zip": false,
+  "reason_exact_commit_not_proven": "Uploaded GitHub ZIP contains no .git metadata; version metadata matches 1.2.4.",
+  "checks": {
+    "full_upstream_tree_extracted": true,
+    "fork_package_identity": "marellical-8gm 0.1.0",
+    "tauri_product_identity": "MarelliCal 8GM",
+    "windows_fork_artwork": true,
+    "linux_fork_artwork": true,
+    "macos_fork_artwork": true,
+    "macos_fork_identifier": "com.marellical.eightgm",
+    "cargo_lock_root_version": "0.1.0",
+    "package_lock_root_version": "0.1.0",
+    "upstream_binary_auto_update_disabled": true,
+    "rev14_xdf_bundled": true,
+    "rev14_table_count": 46,
+    "dtc_rule_catalog_bundled": true,
+    "native_mm8gmc_rust_detector": false,
+    "typescript_mm8gmc_integration": false,
+    "bootstrap_scripts": false,
+    "compiled_executable": false,
+    "rust_build_test": "not run - Rust toolchain unavailable in this environment",
+    "npm_dependency_build_test": "not run - sandbox has no network and react-plotly.js was not cached"
+  }
+}

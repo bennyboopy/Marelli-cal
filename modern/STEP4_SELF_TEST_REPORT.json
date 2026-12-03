@@ -1,0 +1,65 @@
+{
+  "product": "MarelliCal 8GM",
+  "version": "0.4.0",
+  "milestone": "Step 4 - bootstrap/build scripts",
+  "status": "SOURCE_AND_SCRIPT_VALIDATION_PASS",
+  "checks": {
+    "step4_node_verifier": "passed",
+    "unix_shell_syntax": "passed",
+    "windows_powershell_runtime_parse": "not run - PowerShell unavailable in container",
+    "rust_compile_and_mm8gmc_tests": "not run - rustc/cargo unavailable in container",
+    "npm_online_restore": "not run - sandbox shell network unavailable",
+    "npm_offline_restore": "expected fail - react-plotly.js not cached",
+    "frontend_src_unchanged_from_step3": true,
+    "rust_src_unchanged_from_step3": true,
+    "definitions_unchanged_from_step3": true,
+    "release_build_runs_mm8gmc_test_gate": true,
+    "windows_artifact_hash_manifest": "implemented",
+    "compiled_executable": false
+  },
+  "step4_added_files": [
+    ".node-version",
+    ".nvmrc",
+    "BOOTSTRAP_WINDOWS.bat",
+    "BUILDING.md",
+    "BUILD_WINDOWS.bat",
+    "DOCTOR_WINDOWS.bat",
+    "PROBE_MM8GMC_WINDOWS.bat",
+    "RUN_DEV_WINDOWS.bat",
+    "STEP4_BUILD_SCRIPTS_STATUS.md",
+    "TEST_WINDOWS.bat",
+    "rust-toolchain.toml",
+    "scripts/bootstrap-unix.sh",
+    "scripts/bootstrap-windows.ps1",
+    "scripts/build-unix.sh",
+    "scripts/build-windows.ps1",
+    "scripts/clean.mjs",
+    "scripts/dev-windows.ps1",
+    "scripts/doctor-windows.ps1",
+    "scripts/probe-mm8gmc-windows.ps1",
+    "scripts/test-windows.ps1",
+    "scripts/verify-step4.mjs"
+  ],
+  "step4_changed_files": [
+    "README.md",
+    "package-lock.json",
+    "package.json",
+    "src-tauri/Cargo.lock",
+    "src-tauri/Cargo.toml",
+    "src-tauri/tauri.conf.json"
+  ],
+  "step4_removed_files": [],
+  "toolchain_pins": {
+    "node_major": 22,
+    "rust": "stable minimal + rustfmt/clippy",
+    "windows_target": "x86_64-pc-windows-msvc"
+  },
+  "windows_entry_points": [
+    "DOCTOR_WINDOWS.bat",
+    "BOOTSTRAP_WINDOWS.bat",
+    "TEST_WINDOWS.bat",
+    "PROBE_MM8GMC_WINDOWS.bat",
+    "RUN_DEV_WINDOWS.bat",
+    "BUILD_WINDOWS.bat"
+  ]
+}

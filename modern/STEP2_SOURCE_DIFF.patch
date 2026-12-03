@@ -1,0 +1,1245 @@
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/MARELLICAL_8GM_FORK.md /mnt/data/MarelliCal8GM_v0_2_step2_source/MARELLICAL_8GM_FORK.md
+--- /mnt/data/MarelliCal8GM_v0_1_source/MARELLICAL_8GM_FORK.md	2026-09-23 13:24:28.470716555 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/MARELLICAL_8GM_FORK.md	2026-09-23 13:33:01.524858608 +0000
+@@ -9,3 +9,9 @@
+ 
+ This fork does not use the ZedSuite trademark, logo, mascot or official product
+ identifier as its distributed product identity.
++
++## Step 2 detector milestone
++
++Version 0.2.0 adds the native Rust `MM8GMC` ECU type, strict HW550/55236518
++identification, SmartDetector routing, and the 46-object REV14 built-in map set.
++Frontend enablement remains a separate Step 3 change.
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/MM8GMC_REV14_NATIVE_MAP_MANIFEST.json /mnt/data/MarelliCal8GM_v0_2_step2_source/MM8GMC_REV14_NATIVE_MAP_MANIFEST.json
+--- /mnt/data/MarelliCal8GM_v0_1_source/MM8GMC_REV14_NATIVE_MAP_MANIFEST.json	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/MM8GMC_REV14_NATIVE_MAP_MANIFEST.json	2026-09-23 13:32:30.078576387 +0000
+@@ -0,0 +1,511 @@
++{
++  "count": 46,
++  "maps": [
++    {
++      "title": "Base Hot Lambda",
++      "address": "0x001E11B6",
++      "rows": 20,
++      "cols": 14,
++      "cell_bits": 16,
++      "size": 560,
++      "x_axis_address": "0x001CA710",
++      "y_axis_address": "0x001CA25A",
++      "native_special_case": false
++    },
++    {
++      "title": "Base Cold Lambda",
++      "address": "0x001E13E6",
++      "rows": 20,
++      "cols": 14,
++      "cell_bits": 16,
++      "size": 560,
++      "x_axis_address": "0x001CA710",
++      "y_axis_address": "0x001CA25A",
++      "native_special_case": false
++    },
++    {
++      "title": "Base Hot Lambda - VVA actuation mode",
++      "address": "0x001E1A38",
++      "rows": 20,
++      "cols": 14,
++      "cell_bits": 16,
++      "size": 560,
++      "x_axis_address": "0x001CA710",
++      "y_axis_address": "0x001CA25A",
++      "native_special_case": false
++    },
++    {
++      "title": "Base MultiAir/VVA Early-Closing Angle",
++      "address": "0x001CD986",
++      "rows": 24,
++      "cols": 24,
++      "cell_bits": 16,
++      "size": 1152,
++      "x_axis_address": "0x001CDE8C",
++      "y_axis_address": "0x001CDE5C",
++      "native_special_case": false
++    },
++    {
++      "title": "TCPL Decel - Normal",
++      "address": "0x001D547A",
++      "rows": 16,
++      "cols": 16,
++      "cell_bits": 16,
++      "size": 512,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "TCPL Decel - Sport",
++      "address": "0x001D567A",
++      "rows": 16,
++      "cols": 16,
++      "cell_bits": 16,
++      "size": 512,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "TCPL Normal - Normal",
++      "address": "0x001D587A",
++      "rows": 16,
++      "cols": 16,
++      "cell_bits": 16,
++      "size": 512,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "TCPL Normal - Sport",
++      "address": "0x001D5A7A",
++      "rows": 16,
++      "cols": 16,
++      "cell_bits": 16,
++      "size": 512,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "TPWR Normal - Normal",
++      "address": "0x001D5E3A",
++      "rows": 16,
++      "cols": 16,
++      "cell_bits": 16,
++      "size": 512,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "TPWR Normal - Sport",
++      "address": "0x001D603A",
++      "rows": 16,
++      "cols": 16,
++      "cell_bits": 16,
++      "size": 512,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "TCPR Decel - Normal [7-row coordinate unresolved]",
++      "address": "0x001D5C7A",
++      "rows": 7,
++      "cols": 16,
++      "cell_bits": 16,
++      "size": 224,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "TCPR Decel - Sport [7-row coordinate unresolved]",
++      "address": "0x001D5D5A",
++      "rows": 7,
++      "cols": 16,
++      "cell_bits": 16,
++      "size": 224,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "Base / Nominal Spark (PQAV-like)",
++      "address": "0x001DE13A",
++      "rows": 20,
++      "cols": 14,
++      "cell_bits": 16,
++      "size": 560,
++      "x_axis_address": "0x001CA710",
++      "y_axis_address": "0x001CA25A",
++      "native_special_case": false
++    },
++    {
++      "title": "Maximum-Torque Spark (TAVMAXOF-like)",
++      "address": "0x001DD67A",
++      "rows": 20,
++      "cols": 14,
++      "cell_bits": 16,
++      "size": 560,
++      "x_axis_address": "0x001CA710",
++      "y_axis_address": "0x001CA25A",
++      "native_special_case": false
++    },
++    {
++      "title": "Minimum / Protection Spark (TAVMINPR-like)",
++      "address": "0x001DD21A",
++      "rows": 20,
++      "cols": 14,
++      "cell_bits": 16,
++      "size": 560,
++      "x_axis_address": "0x001CA710",
++      "y_axis_address": "0x001CA25A",
++      "native_special_case": false
++    },
++    {
++      "title": "Lambda Protection vs Coolant Temp - Bank A",
++      "address": "0x001E1F1A",
++      "rows": 1,
++      "cols": 16,
++      "cell_bits": 16,
++      "size": 32,
++      "x_axis_address": "0x001CA2D2",
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "Lambda Protection vs Coolant Temp - Bank B",
++      "address": "0x001E171A",
++      "rows": 1,
++      "cols": 16,
++      "cell_bits": 16,
++      "size": 32,
++      "x_axis_address": "0x001CA2D2",
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "Conditional Final Lambda Boundary / Fallback",
++      "address": "0x001CA7AC",
++      "rows": 1,
++      "cols": 1,
++      "cell_bits": 16,
++      "size": 2,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "Temperature Lambda-Adjacent Curve [EXEC-BOUND]",
++      "address": "0x001E1EF2",
++      "rows": 1,
++      "cols": 16,
++      "cell_bits": 16,
++      "size": 32,
++      "x_axis_address": "0x001CA2D2",
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "Ignition RPM Correction / Limit [SYMBOL UNRESOLVED]",
++      "address": "0x001DF48C",
++      "rows": 1,
++      "cols": 20,
++      "cell_bits": 16,
++      "size": 40,
++      "x_axis_address": "0x001CA25A",
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "20x24 Air/VVA Control Surface [EXEC-BOUND, SEMANTIC PARTIAL]",
++      "address": "0x001CF62C",
++      "rows": 20,
++      "cols": 24,
++      "cell_bits": 16,
++      "size": 960,
++      "x_axis_address": "0x001CA3BA",
++      "y_axis_address": "0x001CF9F2",
++      "native_special_case": false
++    },
++    {
++      "title": "Supply-Voltage Compensation Curve A [SUBSYSTEM UNRESOLVED]",
++      "address": "0x001DFC00",
++      "rows": 1,
++      "cols": 12,
++      "cell_bits": 16,
++      "size": 24,
++      "x_axis_address": "0x001DFBE8",
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "Supply-Voltage Compensation Curve B [SUBSYSTEM UNRESOLVED]",
++      "address": "0x001DFC30",
++      "rows": 1,
++      "cols": 12,
++      "cell_bits": 16,
++      "size": 24,
++      "x_axis_address": "0x001DFC18",
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "20x14 Lambda-Like Intermediate [EXEC-BOUND]",
++      "address": "0x001E1CC2",
++      "rows": 20,
++      "cols": 14,
++      "cell_bits": 16,
++      "size": 560,
++      "x_axis_address": "0x001CA710",
++      "y_axis_address": "0x001CA25A",
++      "native_special_case": false
++    },
++    {
++      "title": "Torque-Model Reference Spark Angle [EXEC-BOUND]",
++      "address": "0x001CAAF8",
++      "rows": 20,
++      "cols": 14,
++      "cell_bits": 16,
++      "size": 560,
++      "x_axis_address": "0x001CA710",
++      "y_axis_address": "0x001CA25A",
++      "native_special_case": false
++    },
++    {
++      "title": "Ignition Torque-Efficiency Loss vs Spark Delta [EXEC-BOUND]",
++      "address": "0x001CAAD8",
++      "rows": 1,
++      "cols": 16,
++      "cell_bits": 16,
++      "size": 32,
++      "x_axis_address": "0x001CA60A",
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "Ignition Torque-Efficiency Loss vs Spark Delta \u2014 6-Channel Model [EXEC-BOUND]",
++      "address": "0x001CA5AA",
++      "rows": 1,
++      "cols": 16,
++      "cell_bits": 16,
++      "size": 32,
++      "x_axis_address": "0x001CA60A",
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "P0128 High-RPM Qualification Threshold [EXEC-BOUND]",
++      "address": "0x001C139A",
++      "rows": 1,
++      "cols": 1,
++      "cell_bits": 16,
++      "size": 2,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "P0128 Low-Speed Branch / VSP Qualification Threshold [EXEC-BOUND]",
++      "address": "0x001C1394",
++      "rows": 1,
++      "cols": 1,
++      "cell_bits": 8,
++      "size": 1,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "Shared Model/Protection Floor \u2014 VVA Mode, RPM x Coolant [EXEC-BOUND, Z RAW]",
++      "address": "0x001DF4B4",
++      "rows": 20,
++      "cols": 9,
++      "cell_bits": 16,
++      "size": 360,
++      "x_axis_address": "0x001CA2F2",
++      "y_axis_address": "0x001CA25A",
++      "native_special_case": false
++    },
++    {
++      "title": "Shared Model/Protection Floor Candidate \u2014 Non-VVA Coolant [EXEC-BOUND, Z RAW]",
++      "address": "0x001DF9C0",
++      "rows": 20,
++      "cols": 9,
++      "cell_bits": 16,
++      "size": 360,
++      "x_axis_address": "0x001CA2F2",
++      "y_axis_address": "0x001CA25A",
++      "native_special_case": false
++    },
++    {
++      "title": "Shared Model/Protection Floor \u2014 Alternate Gated Mode [EXEC-BOUND, Z RAW]",
++      "address": "0x001DF740",
++      "rows": 20,
++      "cols": 8,
++      "cell_bits": 16,
++      "size": 320,
++      "x_axis_address": "0x001CA33C",
++      "y_axis_address": "0x001CA25A",
++      "native_special_case": false
++    },
++    {
++      "title": "Shared Model/Protection Floor Candidate \u2014 Non-VVA Secondary State [EXEC-BOUND, Z RAW]",
++      "address": "0x001DF880",
++      "rows": 20,
++      "cols": 8,
++      "cell_bits": 16,
++      "size": 320,
++      "x_axis_address": "0x001CA33C",
++      "y_axis_address": "0x001CA25A",
++      "native_special_case": false
++    },
++    {
++      "title": "Stoichiometric Air/Fuel Ratio Constant [EXEC-BOUND]",
++      "address": "0x001CA3B6",
++      "rows": 1,
++      "cols": 1,
++      "cell_bits": 16,
++      "size": 2,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": true
++    },
++    {
++      "title": "Ignition Reference State Offsets [EXEC-BOUND]",
++      "address": "0x001CAACC",
++      "rows": 1,
++      "cols": 6,
++      "cell_bits": 16,
++      "size": 12,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "NA / Boosted Air-Model Variant Selector [EXEC-BOUND]",
++      "address": "0x001CA21A",
++      "rows": 1,
++      "cols": 1,
++      "cell_bits": 8,
++      "size": 1,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "Cylinder Filling / VE Correction vs Pressure and RPM [EXEC-BOUND]",
++      "address": "0x001CA812",
++      "rows": 24,
++      "cols": 12,
++      "cell_bits": 16,
++      "size": 576,
++      "x_axis_address": "0x001CA324",
++      "y_axis_address": "0x001CA72C",
++      "native_special_case": false
++    },
++    {
++      "title": "Cylinder-Filling Pressure Normalizer [EXEC-BOUND]",
++      "address": "0x001CA6B4",
++      "rows": 1,
++      "cols": 1,
++      "cell_bits": 16,
++      "size": 2,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "MAP Instance 3 Upper Clamp [EXEC/HOMOLOG]",
++      "address": "0x001E05B8",
++      "rows": 1,
++      "cols": 1,
++      "cell_bits": 16,
++      "size": 2,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "MAP Instance 3 Lower Clamp [EXEC/HOMOLOG]",
++      "address": "0x001E05BA",
++      "rows": 1,
++      "cols": 1,
++      "cell_bits": 16,
++      "size": 2,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "MAP Instance 3 Gain [EXEC/HOMOLOG]",
++      "address": "0x001E05BE",
++      "rows": 1,
++      "cols": 1,
++      "cell_bits": 16,
++      "size": 2,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "MAP Instance 3 Input Offset [EXEC/HOMOLOG]",
++      "address": "0x001E05C0",
++      "rows": 1,
++      "cols": 1,
++      "cell_bits": 16,
++      "size": 2,
++      "x_axis_address": null,
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "Effective Pressure Schedule - Normal [EXEC-BOUND]",
++      "address": "0x001D11B4",
++      "rows": 1,
++      "cols": 20,
++      "cell_bits": 16,
++      "size": 40,
++      "x_axis_address": "0x001CA25A",
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "Effective Pressure Schedule - Sport [EXEC-BOUND]",
++      "address": "0x001D11DC",
++      "rows": 1,
++      "cols": 20,
++      "cell_bits": 16,
++      "size": 40,
++      "x_axis_address": "0x001CA25A",
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "Effective Pressure Schedule - Alternate Normal [EXEC-BOUND]",
++      "address": "0x001D1254",
++      "rows": 1,
++      "cols": 20,
++      "cell_bits": 16,
++      "size": 40,
++      "x_axis_address": "0x001CA25A",
++      "y_axis_address": null,
++      "native_special_case": false
++    },
++    {
++      "title": "Effective Pressure Schedule - Alternate Sport [EXEC-BOUND]",
++      "address": "0x001D1394",
++      "rows": 1,
++      "cols": 20,
++      "cell_bits": 16,
++      "size": 40,
++      "x_axis_address": "0x001CA25A",
++      "y_axis_address": null,
++      "native_special_case": false
++    }
++  ]
++}
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/README.md /mnt/data/MarelliCal8GM_v0_2_step2_source/README.md
+--- /mnt/data/MarelliCal8GM_v0_1_source/README.md	2026-09-23 13:24:27.570757962 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/README.md	2026-09-23 13:33:01.524858608 +0000
+@@ -2,18 +2,48 @@
+ 
+ Independent GPL-3.0 ECU calibration editor fork based on ZedSuite v1.2.4.
+ 
+-This Step-1 source tree establishes the fork identity and verified MM8GMC reference assets.
+-Native MM8GMC detection is **not yet implemented here**; that is Step 2.
++## Current milestone: Step 2 — native MM8GMC Rust detector
++
++The backend now natively identifies and routes the verified Fiat Magneti Marelli
++MM8GMC target:
++
++- ECU: MM8GMC / HW550
++- software: `55236518`
++- image size: 2 MiB
++- processor family: MPC5565 / e200z6 VLE
++- built-in map set: REV14, 46 calibration objects
++
++Identification is intentionally strict. Several fixed boot/header signatures must
++all agree before the detector emits fixed-address REV14 maps. A 2 MiB image is
++never accepted by size alone.
++
++The REV14 XDF is compiled into the Rust detector with `include_str!`; users do
++not need to import the XDF for this exact target. One unusual REV14 scalar
++(`Stoichiometric Air/Fuel Ratio Constant`, `0x1CA3B6`) is emitted explicitly by
++the native detector because the generic XDF importer correctly ignores its
++nonstandard X-axis-only storage form.
+ 
+ ## Included 8GMC assets
+ 
+ - MM8GMC HW550 / SW 55236518 REV14 XDF (46 definitions)
+ - REV14 engineering notes
+ - resolved MM8GMC DTC registration-mask rule catalog
++- native-map manifest
++- Rust-side probe example
++- Step-2 self-test/status reports
++
++## Milestone boundary
++
++Step 2 changes the Rust backend only. The TypeScript frontend still does **not**
++list MM8GMC in its `SUPPORTED_ECUS` set; that is intentionally reserved for
++Step 3.
+ 
+-See `MARELLICAL_8GM_FORK.md`, `MARELLICAL_8GM_UPSTREAM.md`, and `STEP1_SOURCE_TREE_STATUS.md`.
++See `STEP2_RUST_DETECTOR_STATUS.md`, `STEP2_SELF_TEST_REPORT.json`,
++`MARELLICAL_8GM_FORK.md`, and `MARELLICAL_8GM_UPSTREAM.md`.
+ The original upstream README is retained as `UPSTREAM_README.md`.
+ 
+ ## Upstream
+ 
+-Based on ZedSuite by LeZed97/ZedPerf, licensed GPL-3.0-only. MarelliCal 8GM is an independent derivative and does not use the ZedSuite product identity as its distributed identity.
++Based on ZedSuite by LeZed97/ZedPerf, licensed GPL-3.0-only. MarelliCal 8GM is
++an independent derivative and does not use the ZedSuite product identity as its
++distributed identity.
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/STEP2_RUST_DETECTOR_STATUS.md /mnt/data/MarelliCal8GM_v0_2_step2_source/STEP2_RUST_DETECTOR_STATUS.md
+--- /mnt/data/MarelliCal8GM_v0_1_source/STEP2_RUST_DETECTOR_STATUS.md	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/STEP2_RUST_DETECTOR_STATUS.md	2026-09-23 13:34:19.091536956 +0000
+@@ -0,0 +1,35 @@
++# MarelliCal 8GM — Step 2 Native Rust Detector
++
++Status: source implementation complete; Rust compilation pending a machine with the Rust toolchain.
++
++## Added
++- `ECUType::MM8GMC`
++- strict target identification for 2 MiB HW550 / SW 55236518 / 8GMCC232
++- MPC5565 RCHW `0x015A` and reset vector `0x00000734` guards
++- `detector/ecu/magneti/mm8gmc` native detector module
++- compile-time bundled REV14 definition source
++- native emission of 46 `DetectedMap` objects in REV14 order
++- SmartDetector routing
++- forced ECU aliases `MM8GMC`, `8GMC`, `M8GMC`
++- backend `ecus.json` entry
++- detector version 50
++- REV14 completeness response (46 expected)
++- Rust unit tests and `mm8gmc_probe` example
++
++## Deliberately not in Step 2
++- TypeScript/frontend MM8GMC enablement (Step 3)
++- bootstrap/build scripts (Step 4)
++- compiled executable/installer (Step 5)
++- generic support for other MM8GMC software versions
++
++## Target signatures
++The detector requires all of these at once:
++- image size `0x200000`
++- `0x4000`: RCHW starts `01 5A`
++- `0x4004`: reset vector `00 00 07 34`
++- `0x1F0032`: `AA 55 CC 33`
++- `0x1F0036`: ASCII `55236518`
++- `0x1F004A`: ASCII `MM8GMCHW550`
++- `0x1F005A`: ASCII `8GMCC232`
++
++This intentionally rejects near-match 8GMC software until separately validated.
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/STEP2_SELF_TEST_REPORT.json /mnt/data/MarelliCal8GM_v0_2_step2_source/STEP2_SELF_TEST_REPORT.json
+--- /mnt/data/MarelliCal8GM_v0_1_source/STEP2_SELF_TEST_REPORT.json	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/STEP2_SELF_TEST_REPORT.json	2026-09-23 13:32:30.082099736 +0000
+@@ -0,0 +1,47 @@
++{
++  "product": "MarelliCal 8GM",
++  "version": "0.2.0",
++  "milestone": "Step 2 - native Rust MM8GMC detector and routing",
++  "status": "SOURCE_VALIDATED",
++  "rust_toolchain_available": false,
++  "rust_compile_status": "NOT_RUN: rustc/cargo unavailable in execution environment",
++  "validation_note": "Structural/source and real-binary validation passed; Rust unit tests are included but could not be executed here.",
++  "real_binary_validation": {
++    "stock_sha256": "5539154b80049ac1b288bcb9f6d00299304cb7c2ca2650397fb864a2fafef0bb",
++    "stock_signature_match": true,
++    "tuned_sha256": "7ab9f7f124254909eee1b8a78392482a6629239487735f93a3ac81e790359d46",
++    "tuned_signature_match": true,
++    "near_match_wrong_sw_rejected": true
++  },
++  "rev14": {
++    "xdf_table_count": 46,
++    "native_detected_map_target_count": 46,
++    "generic_xdf_maps": 45,
++    "native_scalar_special_cases": [
++      "Stoichiometric Air/Fuel Ratio Constant [EXEC-BOUND]"
++    ],
++    "all_blocks_fit_2mb": true,
++    "max_map_end": "0x001E1F3A"
++  },
++  "routing": {
++    "ecu_type_mm8gmc": true,
++    "strict_identifier": true,
++    "smart_detector_route": true,
++    "forced_aliases": [
++      "MM8GMC",
++      "8GMC",
++      "M8GMC"
++    ],
++    "detector_version": 50,
++    "backend_ecu_catalog": true
++  },
++  "frontend_step3_deliberately_not_done": true,
++  "tests_added": [
++    "exact_target_signature_matches",
++    "wrong_software_is_rejected",
++    "rev14_emits_46_native_maps",
++    "test_mm8gmc_hw550_55236518_identification",
++    "test_mm8gmc_near_match_is_rejected"
++  ],
++  "probe_example": "src-tauri/examples/mm8gmc_probe.rs"
++}
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/package-lock.json /mnt/data/MarelliCal8GM_v0_2_step2_source/package-lock.json
+--- /mnt/data/MarelliCal8GM_v0_1_source/package-lock.json	2026-09-23 13:00:54.515924270 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/package-lock.json	2026-09-23 13:29:35.960214333 +0000
+@@ -1,12 +1,12 @@
+ {
+   "name": "marellical-8gm",
+-  "version": "0.1.0",
++  "version": "0.2.0",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "marellical-8gm",
+-      "version": "0.1.0",
++      "version": "0.2.0",
+       "license": "GPL-3.0-only",
+       "dependencies": {
+         "@radix-ui/react-accordion": "^1.1.2",
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/package.json /mnt/data/MarelliCal8GM_v0_2_step2_source/package.json
+--- /mnt/data/MarelliCal8GM_v0_1_source/package.json	2026-09-23 11:05:47.000000000 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/package.json	2026-09-23 13:29:35.955185980 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "marellical-8gm",
+-  "version": "0.1.0",
++  "version": "0.2.0",
+   "private": true,
+   "license": "GPL-3.0-only",
+   "description": "MarelliCal 8GM - independent GPL-3.0 ECU calibration editor fork based on ZedSuite",
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/Cargo.lock /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/Cargo.lock
+--- /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/Cargo.lock	2026-09-23 13:03:42.966026664 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/Cargo.lock	2026-09-23 13:29:35.961158833 +0000
+@@ -5474,7 +5474,7 @@
+ 
+ [[package]]
+ name = "zedsuite"
+-version = "0.1.0"
++version = "0.2.0"
+ dependencies = [
+  "base64 0.22.1",
+  "env_logger",
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/Cargo.toml /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/Cargo.toml
+--- /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/Cargo.toml	2026-09-23 13:03:42.965667288 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/Cargo.toml	2026-09-23 13:29:35.960904709 +0000
+@@ -2,7 +2,7 @@
+ # Internal crate name retained for a minimal, low-risk fork delta. User-facing
+ # product identity is MarelliCal 8GM in tauri.conf.json.
+ name = "zedsuite"
+-version = "0.1.0"
++version = "0.2.0"
+ edition = "2021"
+ description = "MarelliCal 8GM - independent GPL-3.0 ECU calibration editor fork based on ZedSuite"
+ authors = ["ZedSuite contributors", "MarelliCal 8GM contributors"]
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/ecus.json /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/ecus.json
+--- /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/ecus.json	2026-09-18 18:34:02.000000000 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/ecus.json	2026-09-23 13:29:35.962675359 +0000
+@@ -164,5 +164,32 @@
+     ],
+     "mappack_export_enabled": true,
+     "mappack_price": 40
++  },
++  {
++    "id": "mm8gmc",
++    "name": "MM8GMC",
++    "manufacturer": "Magneti Marelli",
++    "family": "8GM",
++    "processor": "MPC5565 / e200z6 VLE",
++    "endianness": "Big-Endian",
++    "file_sizes": [
++      "2MB"
++    ],
++    "vehicles": "Fiat 500 1.4 MultiAir - verified HW550 / SW 55236518 target",
++    "detection_method": "Strict boot/header signature + built-in REV14 definitions",
++    "status": "verified-target",
++    "enabled": true,
++    "map_categories": [
++      "Fuel / Lambda",
++      "Driver Request",
++      "MultiAir / VVA",
++      "Ignition",
++      "Protection / Limits",
++      "Diagnostic / Monitors",
++      "Air / Pressure Model",
++      "Research / Partial"
++    ],
++    "mappack_export_enabled": true,
++    "mappack_price": 0
+   }
+ ]
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/examples/mm8gmc_probe.rs /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/examples/mm8gmc_probe.rs
+--- /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/examples/mm8gmc_probe.rs	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/examples/mm8gmc_probe.rs	2026-09-23 13:29:35.962725811 +0000
+@@ -0,0 +1,34 @@
++//! Probe one raw binary through the native MM8GMC identification/detector path.
++//! Usage: cargo run --example mm8gmc_probe -- /path/to/file.bin
++
++use std::env;
++use std::fs;
++
++use zedsuite_lib::detector::{ECUIdentifier, MapDetector};
++
++fn main() {
++    let path = env::args().nth(1).expect("usage: mm8gmc_probe <raw-bin>");
++    let data = fs::read(&path).expect("unable to read binary");
++    let id = ECUIdentifier::identify(&data);
++
++    println!("file: {path}");
++    println!("size: {}", data.len());
++    println!("manufacturer: {:?}", id.manufacturer);
++    println!("ecu_type: {:?}", id.ecu_type);
++    println!("variant: {:?}", id.variant);
++    println!("software: {:?}", id.software_version);
++    println!("hardware: {:?}", id.hardware_version);
++    println!("confidence: {:.3}", id.confidence);
++
++    let detector = MapDetector::new();
++    let maps = detector.detect_maps_with_options(&data, None, false);
++    println!("maps: {}", maps.len());
++    for map in maps {
++        println!(
++            "0x{:08X} {:>5} bytes  {}",
++            map.address,
++            map.size,
++            map.name.as_deref().unwrap_or("<unnamed>")
++        );
++    }
++}
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/src/commands.rs /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/src/commands.rs
+--- /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/src/commands.rs	2026-09-18 18:34:02.000000000 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/src/commands.rs	2026-09-23 13:29:35.962542876 +0000
+@@ -220,7 +220,9 @@
+ ///   47 — Switch MAP/MAF des EDC16 (U1/U31/U34) et identification : un
+ ///       EDC15VM sans référence VAG dans le binaire n'est plus pris
+ ///       pour un EDC15P (2.5 V6).
+-pub const DETECTOR_VERSION: u32 = 49;
++///   50 — Marelli MM8GMC HW550 / 55236518 exact-target identification and
++///       native REV14 46-map detector routing.
++pub const DETECTOR_VERSION: u32 = 50;
+ 
+ /// Version du moteur de détection, pour comparaison avec celle enregistrée
+ /// dans un projet.
+@@ -294,6 +296,13 @@
+     if ecu.contains("EDC15VM") {
+         return build_expected_report_edc15vm(maps);
+     }
++    if ecu.contains("MM8GMC") || ecu == "8GMC" || ecu == "M8GMC" {
++        return Some(vec![ExpectedMapStatus {
++            label: "MM8GMC REV14 built-in definitions".to_string(),
++            expected: crate::detector::ecu::magneti::mm8gmc::REV14_MAP_COUNT,
++            found: maps.len(),
++        }]);
++    }
+     if !ecu.contains("EDC16") {
+         return None;
+     }
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/src/detector/ecu/magneti/mm8gmc/mod.rs /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/src/detector/ecu/magneti/mm8gmc/mod.rs
+--- /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/src/detector/ecu/magneti/mm8gmc/mod.rs	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/src/detector/ecu/magneti/mm8gmc/mod.rs	2026-09-23 13:33:30.513872719 +0000
+@@ -0,0 +1,206 @@
++//! Magneti Marelli MM8GMC detector for the verified Fiat HW550 / 55236518 target.
++//!
++//! Step 2 intentionally supports ONE exact software target.  This is not a
++//! generic 8GMC morphology scanner: the binary must pass the fixed hardware,
++//! software and boot-header signatures below before any calibration addresses
++//! are emitted.  The 46 REV14 calibration objects are compiled into the Rust
++//! binary from the checked-in XDF so users do not need to import an XDF.
++
++use crate::models::{DataType, DetectedMap, MapDimensions};
++use crate::xdf_import::parse_xdf;
++
++pub const ROM_SIZE: usize = 2_097_152;
++pub const SOFTWARE_ID: &str = "55236518";
++pub const HARDWARE_ID: &str = "MM8GMCHW550";
++pub const VARIANT_ID: &str = "8GMCC232";
++pub const REV14_MAP_COUNT: usize = 46;
++
++const RCHW_OFFSET: usize = 0x0000_4000;
++const RESET_VECTOR_OFFSET: usize = 0x0000_4004;
++const HEADER_MAGIC_OFFSET: usize = 0x001F_0032;
++const SOFTWARE_ID_OFFSET: usize = 0x001F_0036;
++const HARDWARE_ID_OFFSET: usize = 0x001F_004A;
++const VARIANT_ID_OFFSET: usize = 0x001F_005A;
++
++const REV14_XDF: &str = include_str!(concat!(
++    env!("CARGO_MANIFEST_DIR"),
++    "/../definitions/marellical8gm/MM8GMC_55236518_68083996AK_REV14_20260922.xdf"
++));
++
++/// Exact target guard shared by ECU identification and map detection.
++///
++/// Deliberately requires several independent signatures.  File size by itself
++/// is never enough to call a 2 MiB image MM8GMC.
++pub fn matches_supported_target(data: &[u8]) -> bool {
++    if data.len() != ROM_SIZE {
++        return false;
++    }
++
++    // MPC5565 boot header used by the verified image: RCHW 0x015A and reset
++    // vector 0x00000734.
++    if data.get(RCHW_OFFSET..RCHW_OFFSET + 2) != Some(&[0x01, 0x5A][..]) {
++        return false;
++    }
++    if data.get(RESET_VECTOR_OFFSET..RESET_VECTOR_OFFSET + 4)
++        != Some(&[0x00, 0x00, 0x07, 0x34][..])
++    {
++        return false;
++    }
++
++    if data.get(HEADER_MAGIC_OFFSET..HEADER_MAGIC_OFFSET + 4)
++        != Some(&[0xAA, 0x55, 0xCC, 0x33][..])
++    {
++        return false;
++    }
++    if data.get(SOFTWARE_ID_OFFSET..SOFTWARE_ID_OFFSET + SOFTWARE_ID.len())
++        != Some(SOFTWARE_ID.as_bytes())
++    {
++        return false;
++    }
++    if data.get(HARDWARE_ID_OFFSET..HARDWARE_ID_OFFSET + HARDWARE_ID.len())
++        != Some(HARDWARE_ID.as_bytes())
++    {
++        return false;
++    }
++    if data.get(VARIANT_ID_OFFSET..VARIANT_ID_OFFSET + VARIANT_ID.len())
++        != Some(VARIANT_ID.as_bytes())
++    {
++        return false;
++    }
++
++    true
++}
++
++#[derive(Debug, Default, Clone, Copy)]
++pub struct MM8GMCDetector;
++
++impl MM8GMCDetector {
++    pub fn new() -> Self {
++        Self
++    }
++
++    /// Emit the REV14 fixed-address calibration set for the verified target.
++    /// An unsupported or near-match image returns no maps rather than guessing.
++    pub fn detect(&self, data: &[u8]) -> Vec<DetectedMap> {
++        if !matches_supported_target(data) {
++            log::warn!(
++                "MM8GMC detector rejected image: target signatures do not match HW550 / {}",
++                SOFTWARE_ID
++            );
++            return Vec::new();
++        }
++
++        let mut maps = parse_xdf(REV14_XDF, data.len() as u32);
++
++        // REV14 table 0x5025 is encoded as a one-cell XDFTABLE whose data
++        // lives on its X axis rather than a Z axis.  ZedSuite's generic XDF
++        // importer intentionally skips that unusual shape, so the native
++        // detector adds the verified scalar explicitly instead of changing
++        // generic XDF semantics for every ECU family.
++        maps.insert(33, stoichiometric_afr_constant());
++
++        for map in &mut maps {
++            // These definitions are now emitted by the built-in detector, not
++            // a user-imported XDF mappack.
++            map.external_source = None;
++            // Location/geometry confidence is high because support is locked
++            // to one exact software target.  Semantic uncertainty remains in
++            // the REV14 titles/descriptions (e.g. SEMANTIC PARTIAL).
++            map.confidence = 0.98;
++            if let Some(desc) = map.description.take() {
++                map.description = Some(format!("MM8GMC REV14 built-in | {desc}"));
++            }
++        }
++
++        if maps.len() != REV14_MAP_COUNT {
++            log::error!(
++                "MM8GMC REV14 definition count mismatch: expected {}, got {}",
++                REV14_MAP_COUNT,
++                maps.len()
++            );
++        }
++
++        maps
++    }
++}
++
++
++fn stoichiometric_afr_constant() -> DetectedMap {
++    let mut map = DetectedMap::new(
++        0x001C_A3B6,
++        2,
++        MapDimensions::TwoDimensional { rows: 1, cols: 1 },
++        DataType::UInt16,
++    );
++    map.name = Some("Stoichiometric Air/Fuel Ratio Constant [EXEC-BOUND]".to_string());
++    map.unit = Some("AFR".to_string());
++    map.description = Some(
++        "ROM scalar 0x1CA3B6. Executable closure proves final lambda (Q10, raw/1024) is multiplied by this constant and shifted by 6, yielding AFR*16000. Engineering scale X/1000; stock 14.950 AFR. VERY HIGH confidence; exact Marelli symbol unresolved."
++            .to_string(),
++    );
++    map.confidence = 0.98;
++    map.correction_factor = Some(0.001);
++    map.offset = Some(0.0);
++    map.category = Some("Fuel / Lambda".to_string());
++    map.subcategory = Some("Fuel / Lambda".to_string());
++    map
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn synthetic_target() -> Vec<u8> {
++        let mut data = vec![0xFFu8; ROM_SIZE];
++        data[RCHW_OFFSET..RCHW_OFFSET + 2].copy_from_slice(&[0x01, 0x5A]);
++        data[RESET_VECTOR_OFFSET..RESET_VECTOR_OFFSET + 4]
++            .copy_from_slice(&[0x00, 0x00, 0x07, 0x34]);
++        data[HEADER_MAGIC_OFFSET..HEADER_MAGIC_OFFSET + 4]
++            .copy_from_slice(&[0xAA, 0x55, 0xCC, 0x33]);
++        data[SOFTWARE_ID_OFFSET..SOFTWARE_ID_OFFSET + SOFTWARE_ID.len()]
++            .copy_from_slice(SOFTWARE_ID.as_bytes());
++        data[HARDWARE_ID_OFFSET..HARDWARE_ID_OFFSET + HARDWARE_ID.len()]
++            .copy_from_slice(HARDWARE_ID.as_bytes());
++        data[VARIANT_ID_OFFSET..VARIANT_ID_OFFSET + VARIANT_ID.len()]
++            .copy_from_slice(VARIANT_ID.as_bytes());
++        data
++    }
++
++    #[test]
++    fn exact_target_signature_matches() {
++        assert!(matches_supported_target(&synthetic_target()));
++    }
++
++    #[test]
++    fn wrong_software_is_rejected() {
++        let mut data = synthetic_target();
++        data[SOFTWARE_ID_OFFSET] = b'0';
++        assert!(!matches_supported_target(&data));
++    }
++
++    #[test]
++    fn rev14_emits_46_native_maps() {
++        let data = synthetic_target();
++        let maps = MM8GMCDetector::new().detect(&data);
++        assert_eq!(maps.len(), REV14_MAP_COUNT);
++        assert!(maps.iter().all(|m| m.external_source.is_none()));
++
++        let lambda = maps
++            .iter()
++            .find(|m| m.name.as_deref() == Some("Base Hot Lambda"))
++            .expect("Base Hot Lambda must exist");
++        assert_eq!(lambda.address, 0x001E_11B6);
++        assert_eq!(lambda.x_axis_address, Some(0x001C_A710));
++
++        let air_model = maps
++            .iter()
++            .find(|m| {
++                m.name.as_deref()
++                    == Some("Cylinder Filling / VE Correction vs Pressure and RPM [EXEC-BOUND]")
++            })
++            .expect("REV14 air-model surface must exist");
++        assert_eq!(air_model.address, 0x001C_A812);
++        assert_eq!(air_model.x_axis_address, Some(0x001C_A324));
++        assert_eq!(air_model.y_axis_address, Some(0x001C_A72C));
++    }
++}
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/src/detector/ecu/magneti/mod.rs /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/src/detector/ecu/magneti/mod.rs
+--- /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/src/detector/ecu/magneti/mod.rs	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/src/detector/ecu/magneti/mod.rs	2026-09-23 13:29:35.961424092 +0000
+@@ -0,0 +1,5 @@
++// Magneti Marelli ECU detector modules.
++
++pub mod mm8gmc;
++
++pub use mm8gmc::MM8GMCDetector;
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/src/detector/ecu/mod.rs /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/src/detector/ecu/mod.rs
+--- /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/src/detector/ecu/mod.rs	2026-09-18 18:34:02.000000000 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/src/detector/ecu/mod.rs	2026-09-23 13:29:35.961606218 +0000
+@@ -7,3 +7,4 @@
+ // ecu_identifier.rs. See CONTRIBUTING.md for the full walkthrough.
+ 
+ pub mod bosch;
++pub mod magneti;
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/src/detector/ecu_identifier.rs /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/src/detector/ecu_identifier.rs
+--- /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/src/detector/ecu_identifier.rs	2026-09-18 18:34:02.000000000 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/src/detector/ecu_identifier.rs	2026-09-23 13:30:44.782981664 +0000
+@@ -1,3 +1,4 @@
++use crate::detector::ecu::magneti::mm8gmc;
+ use serde::{Deserialize, Serialize};
+ 
+ /// ECU identification result
+@@ -93,6 +94,9 @@
+     // Denso
+     SH705x,
+ 
++    // Magneti Marelli gasoline
++    MM8GMC,     // Fiat/Chrysler 1.4 MultiAir - verified HW550 / 55236518 target
++
+     Unknown,
+ }
+ 
+@@ -103,9 +107,9 @@
+     /// Maximum bytes to scan for identification
+     const MAX_SCAN_BYTES: usize = 100_000;
+ 
+-    /// Exact dump sizes of the supported Bosch families:
++    /// Exact dump sizes of the currently supported detector families:
+     /// EDC15P/EDC15VM = 512KB, EDC16U1/U31 = 512KB or 1MB,
+-    /// EDC16U34 (and 2MB U31 hybrids) = 2MB.
++    /// EDC16U34 (and 2MB U31 hybrids) = 2MB, MM8GMC target = 2MB.
+     /// Anything else is rejected up front — the first guard against foreign
+     /// files being misread as a supported ECU.
+     const SUPPORTED_SIZES: [usize; 3] = [524_288, 1_048_576, 2_097_152];
+@@ -129,6 +133,22 @@
+             return Self::unknown_ecu(0.05);
+         }
+ 
++        // Marelli MM8GMC exact-target detection comes before Bosch heuristics.
++        // It is locked to multiple fixed boot/header signatures, so a foreign
++        // 2 MiB image cannot be accepted by size alone.
++        if mm8gmc::matches_supported_target(data) {
++            log::debug!("✅ Identified exact Magneti Marelli MM8GMC HW550 / {} target", mm8gmc::SOFTWARE_ID);
++            return ECUIdentification {
++                manufacturer: ECUManufacturer::Magneti,
++                ecu_type: ECUType::MM8GMC,
++                variant: Some(format!("Fiat 1.4 MultiAir | {}", mm8gmc::VARIANT_ID)),
++                software_version: Some(mm8gmc::SOFTWARE_ID.to_string()),
++                hardware_version: Some(mm8gmc::HARDWARE_ID.to_string()),
++                part_number: None,
++                confidence: 0.99,
++            };
++        }
++
+         // Negative gate: newer Bosch families (EDC17/MED17) share the
+         // 0281/1037 ASCII metadata of the EDC16 and also ship 2MB dumps.
+         // Identify them explicitly so they can never pass for an EDC16.
+@@ -1725,6 +1745,38 @@
+     }
+ 
+     #[test]
++    fn test_mm8gmc_hw550_55236518_identification() {
++        let mut data = vec![0xFFu8; mm8gmc::ROM_SIZE];
++        data[0x4000..0x4002].copy_from_slice(&[0x01, 0x5A]);
++        data[0x4004..0x4008].copy_from_slice(&[0x00, 0x00, 0x07, 0x34]);
++        data[0x1F0032..0x1F0036].copy_from_slice(&[0xAA, 0x55, 0xCC, 0x33]);
++        data[0x1F0036..0x1F003E].copy_from_slice(b"55236518");
++        data[0x1F004A..0x1F0055].copy_from_slice(b"MM8GMCHW550");
++        data[0x1F005A..0x1F0062].copy_from_slice(b"8GMCC232");
++
++        let id = ECUIdentifier::identify(&data);
++        assert_eq!(id.manufacturer, ECUManufacturer::Magneti);
++        assert_eq!(id.ecu_type, ECUType::MM8GMC);
++        assert_eq!(id.software_version.as_deref(), Some("55236518"));
++        assert_eq!(id.hardware_version.as_deref(), Some("MM8GMCHW550"));
++        assert!(id.confidence >= 0.99);
++    }
++
++    #[test]
++    fn test_mm8gmc_near_match_is_rejected() {
++        let mut data = vec![0xFFu8; mm8gmc::ROM_SIZE];
++        data[0x4000..0x4002].copy_from_slice(&[0x01, 0x5A]);
++        data[0x4004..0x4008].copy_from_slice(&[0x00, 0x00, 0x07, 0x34]);
++        data[0x1F0032..0x1F0036].copy_from_slice(&[0xAA, 0x55, 0xCC, 0x33]);
++        data[0x1F0036..0x1F003E].copy_from_slice(b"55236519");
++        data[0x1F004A..0x1F0055].copy_from_slice(b"MM8GMCHW550");
++        data[0x1F005A..0x1F0062].copy_from_slice(b"8GMCC232");
++
++        let id = ECUIdentifier::identify(&data);
++        assert_ne!(id.ecu_type, ECUType::MM8GMC);
++    }
++
++    #[test]
+     fn test_hw_sw_extraction() {
+         let mut data = vec![0xFF; 524288]; // 512KB filled with 0xFF
+ 
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/src/detector/mod.rs /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/src/detector/mod.rs
+--- /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/src/detector/mod.rs	2026-09-18 18:34:02.000000000 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/src/detector/mod.rs	2026-09-23 13:29:35.962366085 +0000
+@@ -34,6 +34,7 @@
+             "EDC15V" => Some(ECUType::EDC15V),
+             "EDC15M" => Some(ECUType::EDC15M),
+             "EDC15C" => Some(ECUType::EDC15C),
++            "MM8GMC" | "8GMC" | "M8GMC" => Some(ECUType::MM8GMC),
+             _ => None,
+         }
+     }
+@@ -81,6 +82,7 @@
+         let family = match forced_for_family.unwrap_or(result.ecu_identification.ecu_type.clone()) {
+             ECUType::EDC15P | ECUType::EDC15V => "EDC15P",
+             ECUType::EDC15VM => "EDC15VM",
++            ECUType::MM8GMC => "MM8GMC",
+             _ if is_edc16 => "EDC16",
+             _ => "",
+         };
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/src/detector/smart_detector.rs /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/src/detector/smart_detector.rs
+--- /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/src/detector/smart_detector.rs	2026-09-18 18:34:02.000000000 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/src/detector/smart_detector.rs	2026-09-23 13:29:35.962279316 +0000
+@@ -3,6 +3,8 @@
+ use crate::detector::ecu::bosch::{EDC15PDetector, EDC15VMDetector, EDC16U1Detector, EDC16U31Detector, EDC16U34Detector};
+ use crate::detector::ecu::bosch::edc16u34::EDC16Variant;
+ use crate::detector::ecu::bosch::edc16u31::EDC16Variant as EDC16U31Variant;
++use crate::detector::ecu::magneti::MM8GMCDetector;
++
+ 
+ /// Smart detector that adapts to different ECU types
+ /// Routes to specialized detectors based on ECU identification.
+@@ -72,6 +74,11 @@
+                 log::debug!("📋 Using EDC16U34 specialized detector");
+                 self.detect_edc16u34(data, EDC16Variant::EDC16U34, tuned_mode)
+             }
++            // Magneti Marelli MM8GMC - exact HW550 / 55236518 target.
++            ECUType::MM8GMC => {
++                log::debug!("📋 Using MM8GMC REV14 specialized detector");
++                MM8GMCDetector::new().detect(data)
++            }
+             // Other EDC16 variants - no detection for now (return empty)
+             ECUType::EDC16U | ECUType::EDC16C | ECUType::EDC16CP => {
+                 log::debug!("⚠️ No specialized detector for {:?} yet, returning empty", ecu_id.ecu_type);
+diff -ruN /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/tauri.conf.json /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/tauri.conf.json
+--- /mnt/data/MarelliCal8GM_v0_1_source/src-tauri/tauri.conf.json	2026-09-23 11:05:47.000000000 +0000
++++ /mnt/data/MarelliCal8GM_v0_2_step2_source/src-tauri/tauri.conf.json	2026-09-23 13:29:35.960821604 +0000
+@@ -1,7 +1,7 @@
+ {
+   "$schema": "https://schema.tauri.app/config/2",
+   "productName": "MarelliCal 8GM",
+-  "version": "0.1.0",
++  "version": "0.2.0",
+   "identifier": "com.marellical.eightgm",
+   "build": {
+     "beforeDevCommand": "npm run dev",
+@@ -23,13 +23,17 @@
+         "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --overscroll-history-navigation=0 --pull-to-refresh=0"
+       }
+     ],
+-    "security": {"csp": null}
++    "security": {
++      "csp": null
++    }
+   },
+   "bundle": {
+     "active": true,
+-    "targets": ["nsis"],
++    "targets": [
++      "nsis"
++    ],
+     "publisher": "MarelliCal 8GM contributors",
+-    "copyright": "Copyright © 2026 MarelliCal 8GM contributors; based on GPL-3.0 ZedSuite source",
++    "copyright": "Copyright \u00a9 2026 MarelliCal 8GM contributors; based on GPL-3.0 ZedSuite source",
+     "shortDescription": "Independent GPL-3.0 ECU calibration editor fork focused on Marelli 8GM",
+     "longDescription": "MarelliCal 8GM is an independent GPL-3.0 fork based on ZedSuite, focused on verified Magneti Marelli 8GM calibration workflows. It is not an official ZedSuite build and is not endorsed by ZedPerf.",
+     "licenseFile": "../LICENSE",
+@@ -44,8 +48,18 @@
+         "installerIcon": "icons-marellical/icon.ico",
+         "headerImage": "icons-marellical/nsis-header.bmp",
+         "sidebarImage": "icons-marellical/nsis-sidebar.bmp",
+-        "languages": ["English", "French", "Spanish", "Italian", "German", "Portuguese", "Romanian"],
+-        "customLanguageFiles": {"Romanian": "./nsis/Romanian.nsh"},
++        "languages": [
++          "English",
++          "French",
++          "Spanish",
++          "Italian",
++          "German",
++          "Portuguese",
++          "Romanian"
++        ],
++        "customLanguageFiles": {
++          "Romanian": "./nsis/Romanian.nsh"
++        },
+         "displayLanguageSelector": true
+       }
+     }

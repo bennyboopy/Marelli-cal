@@ -1,0 +1,95 @@
+{
+  "product": "MarelliCal 8GM",
+  "version": "0.4.6",
+  "milestone": "Step 4.5B MPPS V18 package/discovery characterization",
+  "status": "PASS",
+  "uploaded_package": {
+    "name": "MPPS 18.12.3.8 OKY DOKY.zip",
+    "sha256": "f4079a0bdf78d2e1ca95450dc44057b0d8010f6020ab6818818c92086e396258",
+    "entries": 4,
+    "main_installer": {
+      "bytes": 20678432,
+      "sha256": "1e03e3a2aa4572c0143913fdef1fe03b7100033385c959d4af43412c142860f5",
+      "pe32": true,
+      "astrum_overlay_offset": "0x32c00",
+      "overlay_bytes": 20470560,
+      "authenticode_security_offset": "0x13B7020"
+    },
+    "license_sfx": {
+      "bytes": 311775,
+      "sha256": "0cc25dbbbc28fb7bbde33c04a2293c062138a9081a291d4b679dc7bfa8254b1d",
+      "rar_sfx": true,
+      "comment": ";The comment below contains SFX script commands\r\n\r\nPath=C:\\MPPS\\\r\nOverwrite=1\r\nTitle=MPPS V18.12.3.8 Licenses\r\nText\r\n{\r\nAdding MPPS V18.12.3.8 Licenses for your interface.\r\n\r\nPlease do no change path.\r\n}\r\n",
+      "files": [
+        {
+          "name": "MultiBoot.Key",
+          "bytes": 312,
+          "compressed_bytes": 312,
+          "method": 48
+        },
+        {
+          "name": "TPBoot.Key",
+          "bytes": 312,
+          "compressed_bytes": 312,
+          "method": 48
+        },
+        {
+          "name": "Tricore.Cfg",
+          "bytes": 136,
+          "compressed_bytes": 126,
+          "method": 53
+        },
+        {
+          "name": "41363130.Key",
+          "bytes": 312,
+          "compressed_bytes": 312,
+          "method": 48
+        }
+      ]
+    },
+    "carlist_pdf": {
+      "bytes": 137538,
+      "sha256": "10c3a2b58a23c113207f24ff852c71c95ad17a3acf1e3cf2224646a4ef309a60"
+    }
+  },
+  "decoded_astrum_metadata": {
+    "checks": {
+      "product": true,
+      "publisher": true,
+      "install_dir": true,
+      "internal_version": true,
+      "mpps_exe": true,
+      "multiboot_exe": true,
+      "tricore_exe": true
+    },
+    "product": "MPPS",
+    "publisher": "Amt-Cartech Ltd",
+    "internal_display_version": "18.39",
+    "default_install_dir": "C:\\MPPS",
+    "programs": [
+      "Mpps.exe",
+      "MultiBoot.exe",
+      "Tricore Boot.exe"
+    ]
+  },
+  "collector": {
+    "bat_present": true,
+    "powershell_present": true,
+    "collects_installed_hashes": true,
+    "collects_process_modules": true,
+    "collects_pnp_ids": true,
+    "excludes_key_files_from_analysis_zip": true
+  },
+  "physical_usb_transport_enabled": false,
+  "physical_write_enabled": false,
+  "next_required_evidence": [
+    "MPPS_V18_DISCOVERY_REPORT.json",
+    "MPPS_V18_ANALYSIS_FILES.zip",
+    "MPPS interface connected while Mpps.exe is open"
+  ],
+  "notes": [
+    "No supplied Windows executable was executed during static analysis.",
+    "Astrum package metadata was decoded offline.",
+    "Physical MPPS transport remains fail-closed."
+  ]
+}

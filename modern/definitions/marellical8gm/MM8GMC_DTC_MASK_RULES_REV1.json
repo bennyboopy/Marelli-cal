@@ -1,0 +1,139 @@
+{
+  "schema": "MarelliCal Built-in DTC Mask Rules",
+  "version": 2,
+  "updated": "2026-09-22",
+  "target": {
+    "family": "8GMC",
+    "hardware": "MM8GMCHW550",
+    "calibration": "68083996AK",
+    "stock_sha256": "5539154b80049ac1b288bcb9f6d00299304cb7c2ca2650397fb864a2fafef0bb",
+    "stage2_sha256": "7ab9f7f124254909eee1b8a78392482a6629239487735f93a3ac81e790359d46"
+  },
+  "grammar": {
+    "record_length_bytes": 12,
+    "fields": "ID U16 BE, SAE DTC U16 BE, metadata U16 x4",
+    "mask": "ID=0 and SAE DTC=0; retain remaining metadata",
+    "null_record_example": "0x1C220C = 0000 0000 0112 FFFF FFFF 0000"
+  },
+  "preserve_upstream_o2": [
+    {
+      "code": "P0131",
+      "address": 1844084,
+      "stock_hex": "001E01316993FFFF00B60000"
+    },
+    {
+      "code": "P0132",
+      "address": 1844096,
+      "stock_hex": "001F01326993FFFF00B60100"
+    },
+    {
+      "code": "P0133",
+      "address": 1843772,
+      "stock_hex": "000401337B97FFFF00CB0000"
+    },
+    {
+      "code": "P0135",
+      "address": 1844108,
+      "stock_hex": "002001357B97FFFF00B80000"
+    }
+  ],
+  "packages": {
+    "CATALYST_ONLY": [
+      "P0420"
+    ],
+    "REAR_O2_REMOVED": [
+      "P0420",
+      "P0137",
+      "P0138",
+      "P0139",
+      "P0140",
+      "P0141"
+    ]
+  },
+  "notes": [
+    "P0420 mask is directly validated by the supplied Eurodrive Stage 2 image.",
+    "Rear-O2 masks use the same proven metadata-registration grammar and are HIGH confidence for this exact software.",
+    "P0136 is not included because a canonical metadata record was not resolved in the latest analysis.",
+    "Upstream/B1S1 faults are intentionally excluded from race rear-O2/catalyst presets."
+  ],
+  "rules": [
+    {
+      "code": "P0420",
+      "family": "8GMC",
+      "address": 1844012,
+      "expected_hex": "001804207B97FFFF00CA0000",
+      "masked_hex": "000000007B97FFFF00CA0000",
+      "description": "MM8GMC 55236518 / 68083996AK P0420 metadata-registration mask",
+      "source": "MM8GMC DTC metadata registration analysis 2026-09-22",
+      "confidence": "VERY HIGH",
+      "verified": true,
+      "evidence": "Directly validated by Eurodrive Stage 2; zeroing registration ID + SAE DTC suppresses metadata registration while preserving remaining 8 bytes.",
+      "mask_semantics": "zero first 4 bytes (registration ID + SAE DTC); preserve remaining 8 metadata bytes"
+    },
+    {
+      "code": "P0137",
+      "family": "8GMC",
+      "address": 1844120,
+      "expected_hex": "002101377B97FFFF00B90000",
+      "masked_hex": "000000007B97FFFF00B90000",
+      "description": "MM8GMC 55236518 / 68083996AK P0137 metadata-registration mask",
+      "source": "MM8GMC DTC metadata registration analysis 2026-09-22",
+      "confidence": "HIGH",
+      "verified": true,
+      "evidence": "Rear/downstream O2 metadata record; same registration grammar as P0420.",
+      "mask_semantics": "zero first 4 bytes (registration ID + SAE DTC); preserve remaining 8 metadata bytes"
+    },
+    {
+      "code": "P0138",
+      "family": "8GMC",
+      "address": 1843784,
+      "expected_hex": "000501386B93FFFF00050000",
+      "masked_hex": "000000006B93FFFF00050000",
+      "description": "MM8GMC 55236518 / 68083996AK P0138 metadata-registration mask",
+      "source": "MM8GMC DTC metadata registration analysis 2026-09-22",
+      "confidence": "HIGH",
+      "verified": true,
+      "evidence": "Rear/downstream O2 metadata record; same registration grammar as P0420.",
+      "mask_semantics": "zero first 4 bytes (registration ID + SAE DTC); preserve remaining 8 metadata bytes"
+    },
+    {
+      "code": "P0139",
+      "family": "8GMC",
+      "address": 1844132,
+      "expected_hex": "002201397B97FFFF00BA0000",
+      "masked_hex": "000000007B97FFFF00BA0000",
+      "description": "MM8GMC 55236518 / 68083996AK P0139 metadata-registration mask",
+      "source": "MM8GMC DTC metadata registration analysis 2026-09-22",
+      "confidence": "HIGH",
+      "verified": true,
+      "evidence": "Rear/downstream O2 metadata record; same registration grammar as P0420.",
+      "mask_semantics": "zero first 4 bytes (registration ID + SAE DTC); preserve remaining 8 metadata bytes"
+    },
+    {
+      "code": "P0140",
+      "family": "8GMC",
+      "address": 1844144,
+      "expected_hex": "002301407B97FFFF00BB0000",
+      "masked_hex": "000000007B97FFFF00BB0000",
+      "description": "MM8GMC 55236518 / 68083996AK P0140 metadata-registration mask",
+      "source": "MM8GMC DTC metadata registration analysis 2026-09-22",
+      "confidence": "HIGH",
+      "verified": true,
+      "evidence": "Rear/downstream O2 metadata record; same registration grammar as P0420.",
+      "mask_semantics": "zero first 4 bytes (registration ID + SAE DTC); preserve remaining 8 metadata bytes"
+    },
+    {
+      "code": "P0141",
+      "family": "8GMC",
+      "address": 1844168,
+      "expected_hex": "002501417B97FFFF00BD0000",
+      "masked_hex": "000000007B97FFFF00BD0000",
+      "description": "MM8GMC 55236518 / 68083996AK P0141 metadata-registration mask",
+      "source": "MM8GMC DTC metadata registration analysis 2026-09-22",
+      "confidence": "HIGH",
+      "verified": true,
+      "evidence": "Rear/downstream O2 heater metadata record; same registration grammar as P0420.",
+      "mask_semantics": "zero first 4 bytes (registration ID + SAE DTC); preserve remaining 8 metadata bytes"
+    }
+  ]
+}

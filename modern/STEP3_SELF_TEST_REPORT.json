@@ -1,0 +1,49 @@
+{
+  "product": "MarelliCal 8GM",
+  "version": "0.3.0",
+  "milestone": "Step 3 - TypeScript/frontend MM8GMC integration",
+  "status": "PASS",
+  "frontend": {
+    "supported_ecu_gate_mm8gmc": true,
+    "big_endian_mm8gmc": true,
+    "manufacturer_mm8gmc": true,
+    "profile_module": true,
+    "project_creator_verified_target_card": true,
+    "editor_verified_target_badge": true,
+    "visible_editor_branding": true,
+    "dashboard_icon": true
+  },
+  "verified_target_profile": {
+    "ecu_type": "MM8GMC",
+    "hardware": "MM8GMCHW550",
+    "software": "55236518",
+    "variant": "8GMCC232",
+    "revision": "REV14",
+    "native_maps": 46,
+    "byte_order": "Big-endian"
+  },
+  "real_binary_big_endian_sanity": {
+    "pressure_normalizer_address": "0x1CA6B4",
+    "pressure_normalizer_be": 1013,
+    "pressure_normalizer_le_wrong": 62723,
+    "stoich_afr_address": "0x1CA3B6",
+    "stoich_afr_be": 14950,
+    "stoich_afr_le_wrong": 26170,
+    "base_hot_lambda_first_raw_be": 1019
+  },
+  "validation": {
+    "pure_ts_helper_compile_execute": "passed",
+    "typescript_tsx_syntax_files_checked": 97,
+    "typescript_tsx_syntax_errors": 0,
+    "rust_detector_source_unchanged_from_step2": true,
+    "full_next_build": "not run - node_modules are absent and sandbox network is unavailable",
+    "rust_build": "not run - Rust toolchain unavailable in this environment"
+  },
+  "deliberately_deferred": [
+    "MM8GMC checksum frontend/export integration",
+    "MM8GMC DTC frontend/backend write integration",
+    "Effect Tuner port",
+    "bootstrap/build scripts",
+    "compiled executable"
+  ]
+}

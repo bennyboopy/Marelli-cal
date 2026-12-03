@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "targets": [
+      "appimage",
+      "deb"
+    ],
+    "icon": [
+      "icons-marellical/32x32.png",
+      "icons-marellical/128x128.png",
+      "icons-marellical/128x128@2x.png"
+    ]
+  }
+}

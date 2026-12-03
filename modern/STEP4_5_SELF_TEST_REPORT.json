@@ -1,0 +1,91 @@
+{
+  "product": "MarelliCal 8GM",
+  "version": "0.4.5",
+  "milestone": "Step 4.5A MPPS V18 Flash Manager framework",
+  "status": "PASS",
+  "physical_usb_transport_enabled": false,
+  "simulation_transport_enabled": true,
+  "strict_stock_target_signature": true,
+  "real_binary_checksum_validation": [
+    {
+      "file": "55236518 original(1).bin",
+      "bytes": 2097152,
+      "valid": true,
+      "stored_word": "0xFF0C",
+      "stored_complement": "0x00F3",
+      "expected_word": "0xFF0C"
+    },
+    {
+      "file": "55236518(1).Bin",
+      "bytes": 2097152,
+      "valid": true,
+      "stored_word": "0x0681",
+      "stored_complement": "0xF97E",
+      "expected_word": "0x0681"
+    }
+  ],
+  "mm8gmc_checksum_typescript_runtime_test": "passed on stock+tuned; one-byte corruption detected and corrected",
+  "typescript_changed_files_syntax": "passed (no TS1xxx parser diagnostics; dependency tree unavailable)",
+  "rust_source_static_checks": "passed delimiter/source verification; cargo/rustc unavailable",
+  "preflight_guards": [
+    "session connected",
+    "strict connected ECU target",
+    "2 MiB image",
+    "strict write-image target",
+    ">=12.2 V engineering guard",
+    "same-session immutable original Micro backup",
+    "validated MM8GMC checksum"
+  ],
+  "simulated_write": [
+    "preflight",
+    "program-session simulation",
+    "erase simulation",
+    "2 MiB program simulation",
+    "readback",
+    "byte-for-byte verification"
+  ],
+  "original_backup_behavior": "first Micro read creates immutable session backup; later reads do not overwrite it",
+  "mpps_diagnostics_helper": "MPPS_DIAG_WINDOWS.bat -> dist/diagnostics/MPPS_V18_DEVICE_REPORT.txt",
+  "step2_detector_unchanged": true,
+  "rev14_assets_unchanged": true,
+  "step4_verify": "passed",
+  "step4_5_verify": "passed",
+  "step4_5_added_files": [
+    "MPPS_DIAG_WINDOWS.bat",
+    "MPPS_V18_INTEGRATION.md",
+    "STEP4_5_FLASH_MANAGER_STATUS.md",
+    "STEP4_5_SELF_TEST_REPORT.json",
+    "scripts/mpps-diagnostics-windows.ps1",
+    "scripts/verify-step4-5.mjs",
+    "src-tauri/src/flash/mm8gmc_checksum.rs",
+    "src-tauri/src/flash/mod.rs",
+    "src-tauri/src/flash/mpps_transport.rs",
+    "src/components/flash-manager-modal.tsx",
+    "src/lib/ecu/marelli/checksums/mm8gmc-checksum.ts",
+    "src/lib/local/flash-manager.ts"
+  ],
+  "step4_5_changed_files": [
+    "BUILDING.md",
+    "README.md",
+    "package-lock.json",
+    "package.json",
+    "scripts/build-windows.ps1",
+    "scripts/test-windows.ps1",
+    "scripts/verify-step4.mjs",
+    "src-tauri/Cargo.lock",
+    "src-tauri/Cargo.toml",
+    "src-tauri/src/lib.rs",
+    "src-tauri/tauri.conf.json",
+    "src/app/editor/page.tsx",
+    "src/components/editor-toolbar.tsx",
+    "src/lib/ecu/bosch/checksums/index.ts"
+  ],
+  "step4_5_removed_files": [],
+  "not_yet_implemented": [
+    "real MPPS V18 USB enumeration/transport",
+    "physical ECU identify",
+    "physical Micro/EEPROM read",
+    "physical erase/write",
+    "recovery/bootstrap protocol"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "product": "MarelliCal 8GM",
+  "version": "0.2.0",
+  "milestone": "Step 2 - native Rust MM8GMC detector and routing",
+  "status": "SOURCE_VALIDATED",
+  "rust_compile_status": "NOT_RUN - rustc/cargo are not installed in this execution environment",
+  "real_binary_validation": {
+    "stock_signature_match": true,
+    "stock_sha256": "5539154b80049ac1b288bcb9f6d00299304cb7c2ca2650397fb864a2fafef0bb",
+    "tuned_signature_match": true,
+    "tuned_sha256": "7ab9f7f124254909eee1b8a78392482a6629239487735f93a3ac81e790359d46",
+    "wrong_software_near_match_rejected": true
+  },
+  "detector": {
+    "ecu_type": "MM8GMC",
+    "manufacturer": "Magneti Marelli",
+    "target_hw": "MM8GMCHW550",
+    "target_sw": "55236518",
+    "variant": "8GMCC232",
+    "rom_size": 2097152,
+    "detector_version": 50,
+    "forced_aliases": [
+      "MM8GMC",
+      "8GMC",
+      "M8GMC"
+    ]
+  },
+  "rev14": {
+    "tables_in_source_xdf": 46,
+    "generic_xdf_parser_maps": 45,
+    "native_scalar_insertions": 1,
+    "native_detector_maps": 46,
+    "scalar_special_case": "Stoichiometric Air/Fuel Ratio Constant @ 0x1CA3B6",
+    "all_blocks_fit_rom": true,
+    "highest_data_end": "0x001E1F3A"
+  },
+  "tests_added": 5,
+  "rust_probe_example": "src-tauri/examples/mm8gmc_probe.rs",
+  "backend_ecu_catalog_updated": true,
+  "frontend_source_unchanged_from_step1": true,
+  "step3_typescript_enablement_done": false
+}

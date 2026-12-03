@@ -1,0 +1,43 @@
+MM8GMC 55236518 / 68083996AK — REV14 XDF NOTES — 2026-09-22
+================================================================================
+
+REV14 PURPOSE
+Integrates the executable-bound ignition torque-model closure and boosted air/filling
+architecture resolved after REV13.
+
+NEW TABLES
+0x5026  Ignition reference state offsets @ 0x1CAACC
+0x5027  NA / boosted air-model selector @ 0x1CA21A
+0x5028  Cylinder filling / VE correction surface @ 0x1CA812
+        pressure axis 0x1CA324; RPM axis 0x1CA72C
+0x5029  Pressure normalizer @ 0x1CA6B4 = 1013
+0x502A  MAP instance-3 upper clamp @ 0x1E05B8
+0x502B  MAP instance-3 lower clamp @ 0x1E05BA
+0x502C  MAP instance-3 gain @ 0x1E05BE
+0x502D  MAP instance-3 input offset @ 0x1E05C0
+0x502E  Effective pressure schedule Normal @ 0x1D11B4
+0x502F  Effective pressure schedule Sport @ 0x1D11DC
+0x5030  Effective pressure schedule alternate Normal @ 0x1D1254
+0x5031  Effective pressure schedule alternate Sport @ 0x1D1394
+
+IMPORTANT REV14 INTERPRETATION
+- 0x1CA812 is a pressure/RPM filling/VE correction, not the complete boost-density term.
+- Its stock pressure axis intentionally ends at 1000 pressure counts and the lookup clamps
+  to the final row above that point.
+- With 0x1CA21A != 0, firmware separately computes (P << 13) / 1013, so pressure/density
+  scaling can continue above atmospheric pressure.
+- Do not extend 0x1CA324 merely to represent boost.
+- The four 0x1D11xx/0x1D12xx/0x1D13xx schedules are effective-pressure/model schedules;
+  they are not proven wastegate targets.
+- 0x1CAACC is exposed for analysis but should not be routine-tuned until its six runtime
+  state identities are resolved.
+- VVA normalized filling is an actuator/control coordinate and must not be interpreted as
+  a physical 1.0 cylinder-charge ceiling.
+- Minimum/Protection spark is not documented as a simple numerical lower clamp.
+
+VALIDATION
+XML parse: PASS
+Table count: 46
+Unique IDs: 46
+All explicit embedded addresses inside 2 MiB image: PASS
+REV14 SHA256: 69cc953b375db8abb799809b9b5a233321ca7e524d4657bf7cc8ed02527d188d

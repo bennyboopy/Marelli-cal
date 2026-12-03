@@ -4,9 +4,14 @@ MarelliCal Classic is the dense, WinOLS-style interface for the Fiat/Marelli MM8
 
 v1.8.0 established the playlist-informed workflow and v1.8.1 added raw selection, detachable windows and conservative A2L import. v1.8.2 closes the next expert loop: Finder selections can become X/Y axes directly, likely map structures can be ranked automatically, parallel search now finds structurally similar maps as well as exact copies, and a side-by-side comparison workspace supports selective cell copy/revert. The original reference remains the linked **“101: WinOLS Guide - EDC15 Basic Map Finding”** playlist. The goal is functional familiarity — project tree, raw map discovery, representation changes, map properties, axes, parallel maps, versions, compare and multiple visualization modes — while retaining MarelliCal branding and MM8GMC-specific evidence/safety rules.
 
-Run on Windows:
+## Launch on Windows
 
-`classic\RUN_CLASSIC_WINDOWS.bat`
+Open [RUN_MARELLICAL_WINDOWS.bat](RUN_MARELLICAL_WINDOWS.bat) and choose **Classic** or **Modern**.
+
+- **Classic v1.8.2** uses Python 3 with Tkinter. You can also open [the Classic launcher](classic/RUN_CLASSIC_WINDOWS.bat) directly.
+- **Modern v0.5.0** uses the Rust/Tauri and Next.js desktop source in [modern/](modern/). For first-time setup, see [the Modern build guide](modern/BUILDING.md). The selector starts the Modern development build using its existing Windows launcher.
+
+Each mode opens as a separate application. Modern runs its bundled v0.5.0 calibration backend.
 
 ## Core workflow
 
@@ -41,11 +46,12 @@ Structural map/axis candidates are never automatically assigned ECU semantics. R
 ## Repository layout
 
 - [classic/](classic/) contains the Python/Tkinter application, Windows launcher, and tests.
+- [modern/](modern/) contains the Modern desktop app and its build scripts.
 - [shared/](shared/) contains the calibration catalog, shared data, and audit reports.
 - [tools/](tools/) contains the generation and verification scripts.
 - [docs/](docs/) contains guides, reference material, and screenshots.
 - [releases/](releases/) contains release notes, historical patches, and the packaged self-test report.
-- [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json) records the imported release files and their checksums.
+- [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json) records the imported Classic release files and their checksums.
 
 From the repository root, run the Classic checks with Python 3:
 

@@ -1,0 +1,74 @@
+{
+  "product": "MarelliCal 8GM",
+  "version": "0.5.0",
+  "milestone": "Dedicated MM8GMC usability workflow",
+  "status": "SOURCE/LOGIC VALIDATED",
+  "target": {
+    "ecu": "MM8GMC",
+    "hardware": "MM8GMCHW550",
+    "software": "55236518",
+    "variant": "8GMCC232",
+    "image_size": 2097152,
+    "definitions": "REV14",
+    "native_maps": 46
+  },
+  "features": {
+    "8gmc_tools_panel": true,
+    "in_app_workflow_help": true,
+    "explicit_checksum_verify": true,
+    "explicit_checksum_correct": true,
+    "strict_flash_bin_export": true,
+    "compare_to_ori": true,
+    "dedicated_mm8gmc_dtc_manager": true,
+    "rear_o2_catalyst_preset": true,
+    "mappack_unlock_bypass_for_verified_local_mm8gmc": true,
+    "effect_tuner_ported": false,
+    "physical_mpps_write_enabled": false
+  },
+  "dtc": {
+    "built_in_codes": [
+      "P0420",
+      "P0137",
+      "P0138",
+      "P0139",
+      "P0140",
+      "P0141"
+    ],
+    "rear_o2_package_actual_byte_changes": 18,
+    "preserved_upstream": [
+      "P0131",
+      "P0132",
+      "P0133",
+      "P0135"
+    ],
+    "p0136_auto_masked": false,
+    "unexpected_record_pattern": "fail_closed"
+  },
+  "checksum": {
+    "field": "0x1F0016..0x1F0019",
+    "stock_valid": true,
+    "valid_image_fixed_count": 0,
+    "corrupted_image_detected": true,
+    "corrupted_image_repaired": true,
+    "repaired_image_fixed_count": 1
+  },
+  "tests": {
+    "npm_manifest_lock_consistency": "PASS",
+    "step4_5_source_verifier": "PASS",
+    "typescript_tsx_syntax_files": 103,
+    "typescript_tsx_syntax_errors": 0,
+    "strict_stock_target_signature": "PASS",
+    "strict_tuned_target_signature": "PASS",
+    "stock_checksum": "PASS",
+    "checksum_contract_valid_image_fixed_0": "PASS",
+    "checksum_corruption_detect_repair": "PASS",
+    "stock_six_dtc_records_active": "PASS",
+    "tuned_p0420_masked": "PASS",
+    "rear_o2_package_18_byte_changes": "PASS",
+    "rear_o2_package_all_six_masked": "PASS",
+    "dtc_restore_exact_original": "PASS",
+    "dtc_mismatch_guard": "PASS",
+    "full_windows_next_tauri_rust_build": "NOT RUN \u2014 dependencies/toolchain unavailable in sandbox",
+    "physical_mpps_transport": "DISABLED"
+  }
+}
