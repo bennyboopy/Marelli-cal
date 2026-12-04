@@ -10,7 +10,7 @@ import {
   HelpCircle,
   RefreshCw,
   ShieldCheck,
-  TriangleAlert,
+  AlertTriangle,
   Usb,
   Wrench,
 } from "lucide-react";
@@ -117,7 +117,7 @@ export function MM8GMCToolsPanel({
 
           <button className={buttonClass} onClick={onOpenDTCManager} disabled={busy || isOriginalVersion}>
             <div className="flex items-center gap-1.5 text-[10px] font-semibold" style={{ color: text }}>
-              <TriangleAlert className="w-3.5 h-3.5 text-amber-500" /> DTC Mask Manager
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-500" /> DTC Mask Manager
             </div>
             <div className="text-[8px] mt-0.5" style={{ color: muted }}>{isOriginalVersion ? "Create a tune version first" : "Verified 8GMC records"}</div>
           </button>

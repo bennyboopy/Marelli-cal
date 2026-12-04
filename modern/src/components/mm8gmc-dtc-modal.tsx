@@ -4,10 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   CheckCircle2,
-  CircleX,
+  XCircle,
   RotateCcw,
   ShieldAlert,
-  TriangleAlert,
+  AlertTriangle,
   X,
 } from "lucide-react";
 import {
@@ -99,7 +99,7 @@ export function MM8GMCDTCModal({
 
         <div className="overflow-y-auto p-5 space-y-4">
           <div className="rounded-xl p-4 text-sm flex gap-3" style={{ background: "rgba(245,158,11,.08)", border: "1px solid rgba(245,158,11,.28)" }}>
-            <TriangleAlert className="w-5 h-5 text-amber-500 flex-shrink-0" />
+            <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
             <div>
               <div className="font-semibold">Race / off-road workflow</div>
               <div className="text-xs mt-1" style={{ color: muted }}>Masks only the resolved 12-byte diagnostic registration records. It does not delete monitor code, alter unrelated DTCs, or touch the upstream/B1S1 O₂ faults.</div>
@@ -148,7 +148,7 @@ export function MM8GMCDTCModal({
 
           <div className="flex flex-wrap gap-2 justify-end">
             <Button variant="outline" disabled={busy || selected.size === 0} onClick={() => void run("restore")}><RotateCcw className="w-4 h-4 mr-2" />Restore selected from Ori</Button>
-            <Button disabled={busy || selected.size === 0 || !ack} onClick={() => void run("mask")}><CircleX className="w-4 h-4 mr-2" />Mask selected</Button>
+            <Button disabled={busy || selected.size === 0 || !ack} onClick={() => void run("mask")}><XCircle className="w-4 h-4 mr-2" />Mask selected</Button>
           </div>
 
           <div className="text-[10px] flex items-center gap-2" style={{ color: muted }}><CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />Changes are applied to the current tune version only; run Correct Checksum or Export Flash BIN afterward.</div>

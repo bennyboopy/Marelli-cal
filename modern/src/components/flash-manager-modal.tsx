@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, CircleX, Cpu, Download, PlugZap, ShieldCheck, TriangleAlert, Unplug, Usb, Zap } from "lucide-react";
+import { Check, XCircle, Cpu, Download, PlugZap, ShieldCheck, AlertTriangle, Unplug, Usb, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { saveBytesToFile } from "@/lib/local/save-file";
 import {
@@ -180,7 +180,7 @@ export function FlashManagerModal({
 
         <div className="overflow-y-auto p-5 space-y-4">
           <div className="rounded-xl p-4 flex gap-3" style={{ background: "rgba(245,158,11,0.10)", border: "1px solid rgba(245,158,11,0.30)" }}>
-            <TriangleAlert className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
             <div className="text-sm">
               <div className="font-semibold">Physical MPPS V18 USB writes are disabled in this build.</div>
               <div className="mt-1" style={{ color: muted }}>The complete flash workflow runs against a simulator. Real USB transport will only be enabled after the exact V18 interface command protocol is captured and verified on the spare ECU.</div>
@@ -256,7 +256,7 @@ export function FlashManagerModal({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {preflight.checks.map(c => (
                   <div key={c.id} className="rounded-lg p-3 flex gap-2" style={{ border: `1px solid ${c.passed ? "rgba(16,185,129,.35)" : "rgba(239,68,68,.35)"}` }}>
-                    {c.passed ? <Check className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" /> : <CircleX className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />}
+                    {c.passed ? <Check className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" /> : <XCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />}
                     <div className="min-w-0">
                       <div className="text-sm font-medium">{c.label}</div>
                       <div className="text-xs break-words" style={{ color: muted }}>{c.detail}</div>
