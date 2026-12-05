@@ -1,0 +1,45 @@
+name: Publish Windows installer
+
+on:
+  push:
+    branches: [publish-installer-v1.8.2]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47457004411
+          name: MarelliCal8GM-windows-x64-installer
+          path: installer
+      - name: Verify and publish release assets
+        working-directory: installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import struct
+          from pathlib import Path
+
+          installer, = Path('.').glob('*-setup.exe')
+          data = installer.read_bytes()
+          manifest = json.loads(Path('BUILD_ARTIFACTS.json').read_text(encoding='utf-8-sig'))
+          record = next(item for item in manifest['artifacts'] if item['file'] == installer.name)
+          assert len(data) == record['bytes']
+          assert hashlib.sha256(data).hexdigest() == record['sha256']
+          pe_offset, = struct.unpack_from('<I', data, 60)
+          assert data[:2] == b'MZ' and data[pe_offset:pe_offset + 4] == b'PE\0\0'
+          Path('SHA256SUMS.txt').write_text(f"{record['sha256']}  {installer.name}\n", encoding='ascii')
+          PY
+          gh release upload v1.8.2 ./*-setup.exe SHA256SUMS.txt
