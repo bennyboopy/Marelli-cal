@@ -1,0 +1,45 @@
+name: Windows installer
+
+on:
+  push:
+    branches: [windows-installer-v1.8.2]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v1.8.2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare MSVC Rust target
+        run: |
+          rustup default stable-x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          rustup target add x86_64-pc-windows-msvc
+      - name: Build and test
+        shell: powershell
+        working-directory: modern
+        run: ./scripts/build-windows.ps1
+      - name: Verify installer output
+        shell: powershell
+        run: |
+          $installers = @(Get-ChildItem modern/dist/windows -Filter '*-setup.exe')
+          if ($installers.Count -ne 1 -or $installers[0].Length -eq 0) {
+            throw 'Expected one nonempty NSIS installer'
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MarelliCal8GM-windows-x64-installer
+          path: |
+            modern/dist/windows/*-setup.exe
+            modern/dist/windows/BUILD_ARTIFACTS.json
+          if-no-files-found: error
