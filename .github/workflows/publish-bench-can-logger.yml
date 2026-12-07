@@ -1,0 +1,23 @@
+name: Attach bench CAN logger ZIP
+on:
+  push:
+    branches: [publish-bench-can-logger-v0.1.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bench-can-logger-v0.1.0
+          persist-credentials: false
+      - name: Package and attach
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset=marellical-bench-can-logger-v0.1.0.zip
+          git archive --format=zip --output="$asset" HEAD:modern BENCH_CAN_LOGGING.md LICENSE scripts/bench_can_log.py
+          unzip -tq "$asset"
+          gh release upload bench-can-logger-v0.1.0 "$asset"
