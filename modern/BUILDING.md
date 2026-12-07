@@ -63,3 +63,8 @@ A truly offline first build requires caches/vendor material for both ecosystems:
 - Cargo registry/git cache or vendored crates
 
 This source package does not embed third-party npm/crate dependencies. Once a machine has completed a normal online bootstrap, later builds can often use local caches, but that is not guaranteed as a formal offline bundle yet.
+
+## Bench CAN logging
+
+See [the J2534 bench logging guide](BENCH_CAN_LOGGING.md) for capturing classic
+CAN frames and opening the log in CANExplorer.
